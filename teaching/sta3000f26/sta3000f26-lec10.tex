@@ -1,0 +1,333 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=1in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{fancyhdr}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+% Personal notation and theorem environments.
+\input{../final_macros.tex}
+
+\newcommand{\coursenumber}{STA3000F}
+\newcommand{\coursetitle}{Advanced Theory of Statistics}
+\newcommand{\courseterm}{Fall 2026}
+\newcounter{lecture}
+\setcounter{lecture}{10}
+\newcommand{\lecturenumber}{\arabic{lecture}}
+\newcommand{\lecturedate}{November 20, 2026}
+\newcommand{\lecturer}{Wenlong Mou}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\coursenumber: \coursetitle}
+\fancyhead[R]{Lecture \lecturenumber}
+\fancyfoot[C]{\lecturenumber--\arabic{page}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\usepackage{bm}
+
+\renewcommand{\thepage}{\lecturenumber--\arabic{page}}
+
+\newtheorem{example}{Example}
+\numberwithin{theorem}{lecture}
+\numberwithin{proposition}{lecture}
+\numberwithin{lemma}{lecture}
+\numberwithin{claim}{lecture}
+\numberwithin{corollary}{lecture}
+\numberwithin{definition}{lecture}
+\numberwithin{conjecture}{lecture}
+\numberwithin{remark}{lecture}
+\numberwithin{example}{lecture}
+\numberwithin{equation}{lecture}
+\counterwithin*{section}{lecture}
+\renewcommand{\theHsection}{\arabic{lecture}.\arabic{section}}
+
+\newcommand{\makelecturenotesheader}{%
+  \noindent
+  \textbf{\coursenumber: \coursetitle}%
+  \hfill
+  \textbf{\courseterm}
+
+  \begin{center}
+    {\Large\bfseries Lecture \lecturenumber: \lecturedate}
+  \end{center}
+
+  \noindent
+  \textbf{Lecturer:} \lecturer
+  \par\medskip
+  \hrule
+  \bigskip
+}
+
+\begin{document}
+
+\makelecturenotesheader
+
+\section{Continued from last time}
+In general, we can consider $\beta$-H\"{o}lder function class in $d$-dimension:
+\begin{align*}
+\Sigma (\beta; L) \mydefn \Big\{ f: [0, 1]^d \to [0, 1] : \forall \alpha, ~\mbox{s.t.}~ |\alpha| = k, \mbox{ we have } |\partial^\alpha f (x) - \partial^\alpha f (y)| \leq L |x - y|^\gamma \Big\},
+\end{align*}
+where $k = \lfloor \beta \rfloor$ and $\gamma = \beta - k$.
+
+\begin{theorem}
+  For any probability distribution $Q$ and $\varepsilon (0, 1)$, we have
+  \begin{align*}
+    \log N \big(\Sigma (\beta; 1), \vecnorm{\cdot}{\mathbb{L}^2 (Q)}, \varepsilon \big) \leq  (c / \varepsilon)^{d / \beta},
+  \end{align*}
+  for some constant $c$ that depends only on $d$ and $\beta$.
+\end{theorem}
+Intuition for the proof: we can use Taylor expansion to approximate a $\beta$-H\"{o}lder function by a piecewise polynomial function, and then we can use a grid to discretize the coefficients of the polynomial.
+
+\paragraph{Implication of this result:} consider the least-square estimator over $\Sigma (\beta; 1)$, we have the Gaussian complexity bound
+\begin{align*}
+  \mathcal{G}_n (r; \Sigma (\beta; 1)) &\leq c \delta + \frac{c}{\sqrt{n}} \int_\delta^r \sqrt{\log N (\Sigma (\beta; 1) \cap \ball (f^*, r); \vecnorm{\cdot}{n},  \varepsilon)} d \varepsilon \\
+  &\leq c \delta + \frac{c}{\sqrt{n}} \int_\delta^r (c / \varepsilon)^{d / (2 \beta)} d \varepsilon\\
+  &\leq \begin{dcases}
+  c \delta + \frac{c}{\sqrt{n}} \big( r^{1 - \frac{d}{2 \beta}} - \delta^{1 - \frac{d}{2 \beta}}\big) ,& d < 2 \beta\\
+  c \delta + \frac{c}{\sqrt{n}} \log (r / \delta) ,& d = 2 \beta\\
+   c \delta + \frac{c}{\sqrt{n}} \big( \delta^{1 - \frac{d}{2 \beta}} - r^{1 - \frac{d}{2 \beta}}\big) ,& d > 2 \beta
+  \end{dcases}
+\end{align*}
+By choosing $\delta$ optimally, we arrive at the the localized Gaussian complexity bound
+\begin{align*}
+  \mathcal{G}_n (r; \Sigma (\beta; 1)) \leq \begin{dcases}
+  \frac{c}{\sqrt{n}} r^{1 - \frac{d}{2 \beta}} ,& d < 2 \beta\\
+  \frac{c}{\sqrt{n}} \log n & d = 2 \beta\\
+  c n^{- \frac{\beta}{d}} ,& d > 2 \beta.
+  \end{dcases}
+\end{align*}
+By combining with the convergence rate theorem, we have: with high probability, the least-square estimator $\widehat{f}_n$ over $\Sigma (\beta; 1)$ satisfies
+\begin{align*}
+  \vecnorm{\widehat{f}_n - f^*}{n} \leq \begin{dcases}
+  c n^{- \frac{\beta}{2 \beta + d}} ,& d < 2 \beta,\\
+  c n^{-1/4} \sqrt{\log n} ,& d = 2 \beta,\\
+  c n^{- \frac{\beta}{2d}} ,& d > 2 \beta.
+  \end{dcases}
+\end{align*}
+For $d \geq 2 \beta$, the convergence rate is slower than $n^{- \frac{\beta}{2 \beta + d}}$. On the other hand, using local polynomial regression (or kernel smoothing, or basis function projection, we will see this later), we can achieve the optimal convergence rate $n^{- \frac{\beta}{2 \beta + d}}$ for all $(\beta, d)$ pair. In this case, the least-square estimator itself is fundamentally sub-optimal.
+\begin{itemize}
+  \item In general, the convergence/divergence of entropy integral determines a phase transition. If the integral converges, this is called ``Donsker class'', and the least-square estimator is typically optimal. If the integral diverges, this is called ``non-Donsker class'', and the least-square estimator is typically sub-optimal.
+  \item What do we do in the non-Donsker case? For H\"{o}lder function class, we can use local fitting or basis function projection methods. For general function classes, there is a more powerful strategy called ``exponential weighting aggregation'', which leads to the optimal convergence rate, but it is computationally intractable in general.
+  \item There're some very general results showing that, for ``well-behaved'' function classes, if the covering number is of order $\log N (\mathcal{F}; \vecnorm{\cdot}{n},  \varepsilon) \leq (c / \varepsilon)^{\alpha}$ for some fixed $\alpha > 0$, then the optimal convergence rate is $n^{- \frac{1}{2 + \alpha}}$.
+\end{itemize}
+
+\subsection{What method works for this H\"{o}lder class?}
+Projection estimator: starting with an orthonormal basis $\{\phi_j\}_{j = 1}^n$ under the $\vecnorm{\cdot}{n}$ norm. Here we use Fourier basis. The H\"{o}lder class is a subset of Sobolev class (the former is controller smoothness uniformly, while the latter is controlled in an average sense).
+
+For the one-dimensional case, under the Fourier basis, the Sobolev class admits a simple representation:
+\begin{align*}
+  \mathcal{S} (\beta, L) \mydefn \Big\{ f: [0, 1] \to [0, 1] : \sum_{j = 1}^n j^{2 \beta} \inprod{f}{\phi_j}_n^2 \leq L^2 \Big\}.
+\end{align*}
+(it is not hard to show that $\Sigma (\beta, L) \subseteq \mathcal{S} (\beta, L')$ for some $L'$ that depends on $L$ and $\beta$).
+
+How to estimate functions from the Sobolev class?
+\begin{itemize}
+  \item We could still use the least-square estimator over the Sobolev class, but this is sub-optimal in the non-Donsker case.
+  \item We can estimate by projecting onto basis functions: observing $Y \in \real^n$, we can compute the empirical Fourier coefficients
+  \begin{align*}
+    \widehat{c}_j = \inprod{Y}{\phi_j}_n = \inprod{f^*}{\phi_j}_n + \inprod{\varepsilon}{\phi_j}_n,
+  \end{align*}
+  Then we can use a truncated estimator
+  \begin{align*}
+    \widehat{f}_n \mydefn \sum_{j = 1}^m \widehat{c}_j \phi_j,
+  \end{align*}
+  for some $m$ to be determined later.
+\end{itemize}
+Analysis: let $c_j^* = \inprod{f^*}{\phi_j}_n$ be the true Fourier coefficients. Then we have
+\begin{align*}
+  \Exs \big[ \vecnorm{\widehat{f}_n - f^*}{n}^2 \big] &= \sum_{j = 1}^m \Exs \big[ (\widehat{c}_j - c_j^*)^2 \big] + \sum_{j = m + 1}^n (c_j^*)^2\\
+  &= \frac{m}{n} + \sum_{j = m + 1}^n (c_j^*)^2\\
+  &\leq \frac{m}{n} + \frac{1}{m^{2 \beta}} \sum_{j = m + 1}^n j^{2 \beta} (c_j^*)^2\\
+  &\leq \frac{m}{n} + \frac{L^2}{m^{2 \beta}}.
+\end{align*}
+By choosing the optimal number of basis functions $m \asymp n^{1 / (2 \beta + 1)}$, we have
+\begin{align*}
+  \Exs \big[ \vecnorm{\widehat{f}_n - f^*}{n}^2 \big] \leq c n^{- 2 \beta / (2 \beta + 1)}.
+\end{align*}
+In general dimensions, the multivariate Fourier bases are indexed by $d$-dimensional multi-indices, and the Sobolev class under the Fourier basis is characterized by
+\begin{align*}
+  \mathcal{S} (\beta, L) \mydefn \Big\{ f: [0, 1]^d \to [0, 1] : \sum_{j_1, \ldots, j_d = 0}^n \vecnorm{\bm{j}}{2}^{2\beta} \inprod{f}{\phi_{\bm{j}}}_n^2 \leq L^2 \Big\}.
+\end{align*}
+and the rest of the analysis is similar. We just need to count the number of multi-indices $\bm{j} = (j_1, \ldots, j_d)$ such that $\vecnorm{\bm{j}}{2} \leq m$, which is of order $m^d$. Then we have
+\begin{align*}
+  \Exs \big[ \vecnorm{\widehat{f}_n - f^*}{n}^2 \big] &\leq \sum_{\vecnorm{\bm{j}}{2} \leq m} \Exs \big[ (\widehat{c}_{\bm{j}} - c_{\bm{j}}^*)^2 \big] + \sum_{\vecnorm{\bm{j}}{2} \leq m} (c_{\bm{j}}^*)^2\\
+  &\leq \frac{m^{d}}{n} + \frac{L^2}{m^{2 \beta}}.
+\end{align*}
+The optimal number of basis functions is $m \asymp n^{1 / (2 \beta + d)}$, which gives the convergence rate $n^{- 2 \beta / (2 \beta + d)}$.
+
+\section{Random design regression}
+As we discussed last time, regression is about fitting conditional expectation function $f^* (x) = \Exs[Y \mid X = x]$. In the random design setting, we have $(X_i, Y_i) \simiid \Prob$, and we want to output an estimator $\widehat{f}_n$ such that $\Exs \big[ \vecnorm{\widehat{f}_n - f^*}{\mathbb{L}^2 (\Prob_X)}^2 \big]$ is small, where $\Prob_X$ is the marginal distribution of $X$.
+
+The method we developed for fixed design regression naturally extends:
+\begin{align*}
+  \widehat{f}_n \mydefn \arg\min_{f \in \mathcal{F}} \sum_{i = 1}^n (Y_i - f(X_i))^2.
+\end{align*}
+Here $\mathcal{F}$ is a ``genuine'' function class that is not tied to the design points $X_1, \ldots, X_n$. From the first-order optimality condition, we have
+\begin{align}
+\frac{1}{n} \sum_{i = 1}^n (\widehat{f}_n - f^*) (X_i)^2 \leq \frac{1}{n} \sum_{i = 1}^n(\widehat{f}_n - f^*) (X_i) \cdot (Y_i - f^* (X_i)).\label{eq:basic-inequality-random-design}
+\end{align}
+There are two issues here:
+\begin{itemize}
+  \item Eq~\eqref{eq:basic-inequality-random-design} only gives a bound on the empirical norm $\vecnorm{\cdot}{n}$, but we want a bound on the population norm $\vecnorm{\cdot}{\mathbb{L}^2 (\Prob_X)}$.
+  \item The right-hand side of Eq~\eqref{eq:basic-inequality-random-design} involves non-Gaussian noise $\varepsilon_i = Y_i - f^* (X_i)$, which is not independent of $X_i$.
+\end{itemize}
+For the first issue, we can use empirical process to bound it. In particular, we can study the quantity:
+\begin{align*}
+  Z_n (r) \mydefn \sup_{h + f^* \in \mathcal{F}~:~ \vecnorm{h}{\mathbb{L}^2 (\Prob_X)} \leq r} \Big| \frac{1}{n} \sum_{i = 1}^n h(X_i)^2 - \Exs[h(X)^2] \Big|.
+\end{align*}
+This is also an empirical process supremum, and we can use techniques we developed by analyzing the covering number of the induced function class $\mathcal{H} = \{h^2: h + f^* \in \mathcal{F}\}$. But this requires some additional effort. On the other hand, Rademacher complexity bounds on the original function class $\mathcal{F}$ can be used to bound the induced function class $\mathcal{H}$, and this is a more straightforward approach.
+
+\begin{lemma}[contraction lemma for Rademacher complexity]
+  Let $\mathcal{F}$ be a function class, and let $\psi_i: \real \to \real$ be $L$-Lipschitz functions. Then we have
+  \begin{align*}
+    \Exs \Big[ \sup_{f \in \mathcal{F}} \frac{1}{n} \sum_{i = 1}^n \varepsilon_i \psi_i (f(X_i)) \Big] \leq 2 L \cdot \Exs \Big[ \sup_{f \in \mathcal{F}} \frac{1}{n} \sum_{i = 1}^n \varepsilon_i f(X_i) \Big].
+  \end{align*}
+  Similar results hold for Gaussian complexity.
+\end{lemma}
+Proof (in the Rademacher case) is based on some combinatorial construction using symmetry of Rademacher random variables; proof (in the Gaussian case) is based on Slepian's lemma, a general comparison result for Gaussian processes.
+
+Taking this lemma as given, if we assume that functions in $\mathcal{F}$ are uniformly bounded by $M$, then we can take $\psi (x) = x^2$, which is $2 M$-Lipschitz, and we have
+\begin{align*}
+  \Exs \Big[ \sup_{h + f^* \in \mathcal{F}~:~ \vecnorm{h}{\mathbb{L}^2 (\Prob_X)} \leq r} \Big| \frac{1}{n} \sum_{i = 1}^n h(X_i)^2 - \Exs[h(X)^2] \Big| \Big] \leq 8 M \cdot \Exs \Big[ \sup_{h + f^* \in \mathcal{F}~:~ \vecnorm{h}{\mathbb{L}^2 (\Prob_X)} \leq r} \frac{1}{n} \sum_{i = 1}^n \varepsilon_i h(X_i) \Big].
+\end{align*}
+For the right-hand-side of Eq~\eqref{eq:basic-inequality-random-design}, we can similarly use symmetrization and contraction lemma --- first, we use symmetrization to replace the empirical process with Rademacher complexity, so that we can condition on $(X_i, Y_i)_{i = 1}^n$, and we need to bound something like
+\begin{align*}
+  \Exs \Big[ \sup_{h + f^* \in \mathcal{F}~:~ \vecnorm{h}{\mathbb{L}^2 (\Prob_X)} \leq r} \frac{1}{n} \sum_{i = 1}^n \varepsilon_i h(X_i) \cdot (Y_i - f^* (X_i)) \mid (X_i, Y_i)_{i = 1}^n \Big].
+\end{align*}
+Then assuming that the noise $Y_i - f^* (X_i)$ is uniformly bounded by $M$, we can use contraction lemma to replace it with Rademacher complexity of the original function class $\mathcal{F}$.
+
+So (up to high-probability arguments and the technical details in rate theorem), the analysis of Eq~\eqref{eq:basic-inequality-random-design} boils down to the fixed-point relation:
+\begin{align*}
+  \mathcal{R}_n (r; \mathcal{F}) \leq r^2,
+\end{align*}
+where $\mathcal{R}_n (r; \mathcal{F})$ is the localized Rademacher complexity of $\mathcal{F}$, defined as
+\begin{align*}
+  \mathcal{R}_n (r; \mathcal{F}) \mydefn \Exs \Big[ \sup_{h + f^* \in \mathcal{F}~:~ \vecnorm{h}{\mathbb{L}^2 (\Prob_X)} \leq r} \frac{1}{n} \sum_{i = 1}^n \varepsilon_i h(X_i) \Big].
+\end{align*}
+
+\section{Kernel density estimation}
+In general, density estimation requires us to estimate the density function $p^*$ from i.i.d. samples $X_1, \ldots, X_n \sim p^*$. Candidate methods:
+\begin{itemize}
+  \item Maximal likelihood estimator: $\widehat{p}_n = \arg\max_{p \in \mathcal{P}} \sum_{i = 1}^n \log p(X_i)$. Here $\mathcal{P}$ can be parametric or nonparametric.
+  \item Skeleton estimator (see take-home exam): minimizing the integral probability metric (IPM). Statistically benign, but computationally intractable.
+  \item Estimating based on local expansion of the density function: kernel density estimation, etc.
+\end{itemize}
+Consider the one-dimensional case, given i.i.d. samples $X_1, \ldots, X_n \sim p^*$, we can estimate the density function $p^*$ by
+\begin{align*}
+  \widehat{p}_n (x) = \frac{1}{n h} \sum_{i = 1}^n K \Big( \frac{x - X_i}{h} \Big),
+\end{align*}
+where $K$ is a kernel function and $h$ is the bandwidth. Intuitively, this is doing some weighted local averaging over samples within bandwidth $h$ of $x$. Here the kernel $K$ is assumed to satisfy $\int K (x) dx = 1$, and we can assume that $K$ is bounded and has bounded support.
+
+Analysis: we can decompose the error into bias and variance:
+
+\paragraph{Variance:} we note that
+\begin{align*}
+  \var \big(\widehat{p}_n (x)) &= \frac{1}{n h^2} \var \Big( K \big( \frac{x - X_1}{h} \big) \Big) \\
+  &\leq \frac{1}{n h^2} \int K^2 \big( \frac{x - y}{h} \big) p^* (y) dy\\
+  &= \frac{1}{n h} \int K^2 (z) p^* (x - h z) dz \leq \frac{p_{\max}}{n h} \int K^2 (z) dz,
+\end{align*}
+assuming that $p^*$ is bounded by $p_{\max}$.
+
+\paragraph{Bias:} to start with, let us assume that $p^*$ is $\beta$-H\"{o}lder smooth, i.e. $p^* \in \Sigma (\beta; L)$, for some $\beta \in (0, 1]$.
+\begin{align*}
+  \mathrm{bias} (x) &= \Exs[\widehat{p}_n (x)] - p^* (x) = \frac{1}{h} \int K \big( \frac{x - y}{h} \big) p^* (y) dy - p^* (x)\\
+  & = \int K (z) \big(p^* (x - h z) - p^* (x) \big) dz.
+\end{align*}
+So we have
+\begin{align*}
+  |\mathrm{bias} (x)| \leq L \int K (z) |h z|^\beta dz =  h^\beta L \int K (z) |z|^\beta dz.
+\end{align*}
+So in the $\beta$-H\"{o}lder case with $\beta \in (0, 1]$, we have
+\begin{align*}
+  \Exs \big[ (\widehat{p}_n (x) - p^* (x))^2 \big] \leq c_1 h^{2 \beta} + \frac{c_2}{n h},
+\end{align*}
+and by choosing the optimal bandwidth $h \asymp n^{- 1 / (2 \beta + 1)}$, we have
+\begin{align*}
+  \Exs \big[ (\widehat{p}_n (x) - p^* (x))^2 \big] \leq c n^{- 2 \beta / (2 \beta + 1)}.
+\end{align*}
+
+\subsection{What if we have more smoothness?}
+By Taylor expansion, we have
+\begin{align*}
+  p^* (x + hz) - p^* (x) = p' (x) hz + \frac{p'' (x)}{2} h^2 z^2 + \ldots + \frac{p^{(k - 1)} (x)}{(k - 1)!} h^{k - 1} z^{k - 1} + p^{(k)} (x + \theta h z) \frac{(h z)^k}{k!},
+\end{align*}
+for some $\theta \in (0, 1)$. Substituting this into the bias expression, we have
+\begin{align*}
+  \mathrm{bias} (x) &= \sum_{j = 1}^{k - 1} \frac{p^{(j)} (x)}{j!} h^j \int K (z) z^j dz + \frac{1}{k!} \int K (z) p^{(k)} (x + \theta h z) (h z)^k dz\\
+  &= \sum_{j = 1}^{k} \frac{p^{(j)} (x)}{j!} h^j \int K (z) z^j dz + \frac{1}{k!} \int K (z) \big(p^{(k)} (x + \theta h z) - p^{(k)} (x)\big) (h z)^k dz.
+\end{align*}
+Suppose that if we could construct a kernel $K$ such that $\int K (z) z^j dz = 0$ for all $j = 1, \ldots, k$, then the bias term becomes
+\begin{align*}
+  |\mathrm{bias} (x)| \leq \frac{L}{k!} \int K (z) |h z|^{k} |h z|^{\beta - k} dz = c h^{\beta}.
+\end{align*}
+Actually, such kernels exist, and they are called ``higher-order kernels''. Construction can be done based on Legendre polynomials. Using higher-order kernels, we can achieve the same convergence rate $n^{- 2 \beta / (2 \beta + 1)}$ for $\beta > 1$.
+
+\subsection{KDE for Sobolev classes}
+Taking $\beta$ as an integer, we consider the Sobolev class
+\begin{align*}
+  \mathcal{S} (\beta, L) \mydefn \Big\{f: \real \to \real: \int \big( f^{(\beta)} (x) \big)^2 dx \leq L^2 \Big\}.
+\end{align*}
+For Sobolev class, we cannot have pointwise bound that achieves the $n^{- 2 \beta / (2 \beta + 1)}$ rate. Instead, we consider the mean integrated squared error (MISE):
+\begin{align*}
+ \mathrm{MISE} \mydefn \int \Exs \big[ (\widehat{p}_n (x) - p^* (x))^2 \big] dx.
+\end{align*}
+For the variance, the previous bound still hold true, and we have
+\begin{align*}
+  \int \var \big(\widehat{p}_n (x)) dx \leq \frac{1}{nh} \int \int K^2 (z) p^* (x - hz) dz dx = \frac{1}{nh} \int K^2 (z) dz.
+\end{align*}
+Bias analysis (assuming that we use $\beta$-th order kernel): we still use Taylor expansion, but with the integral form of the remainder:
+\begin{align*}
+  \mathrm{bias} (x) &= \frac{1}{\beta!} \int (1 - \theta)^{\beta - 1} K (z) \int_0^1 p^{(\beta)} (x + \theta h z) (h z)^\beta d \theta dz.
+\end{align*}
+We need to bound squared integral of the bias term. Here we need an additional technical tool -- generalized Minkowski's inequality:
+\begin{lemma}[generalized Minkowski's inequality]
+  Consider a bivariate function $g(x, u)$. Then we have
+  \begin{align*}
+  \Big\{ \int  \Big| \int g(x, u) du \Big|^2 dx \Big\}^{1/2} \leq \int \Big\{ \int |g(x, u)|^2 dx \Big\}^{1/2} du.
+  \end{align*}
+\end{lemma}
+At the first glance, this looks a bit weird, but it is actually a generalization of triangle inequality. To see this, we can consider a finite sum instead of the integral, and Minkowski's inequality tells us that
+\begin{align*}
+  \Big\{ \int \Big| \sum_{i = 1}^m g_i (x) \Big|^2 dx \Big\}^{1/2} = \vecnorm{g_1 + g_2 + \cdots + g_m}{\mathbb{L}^2} \leq \sum_{i = 1}^M \vecnorm{g_i}{\mathbb{L}^2} = \sum_{i = 1}^m \Big\{ \int |g_i (x)|^2 dx \Big\}^{1/2}.
+\end{align*}
+By replacing the finite sum with an integral, we arrive at the generalized Minkowski's inequality.
+
+Applying generalized Minkowski's inequality, we have
+\begin{align*}
+  \int \mathrm{bias} (x)^2 dx &\leq h^{2 \beta} \Big\{ \int \Big[ \int K^2 (z) |z|^{2 \beta} \big(\int_0^1 p^{(\beta)} (x + \theta z h) d \theta \big)^2 dx \Big]^{1/2}  dz\Big\}^2\\
+  &\overset{\text{C.--S.}}{\leq} h^{2 \beta} \Big\{ \int \Big[ \int K^2 (z) |z|^{2 \beta} \int_0^1 p^{(\beta)} (x + \theta z h)^2 d \theta dx \Big]^{1/2}  dz\Big\}^2\\
+  &= h^{2 \beta} \Big\{ \int \Big[  \int_0^1 K^2 (z) |z|^{2 \beta}  \underbrace{\int p^{(\beta)} (x + \theta z h)^2  dx}_{\leq L^2} ~d \theta \Big]^{1/2}  dz\Big\}^2\\
+  &\leq L^2 h^{2 \beta} \Big\{ \int K (z) |z|^{\beta} dz \Big\}^2.
+ \end{align*}
+By putting together the variance and bias bounds, we have
+\begin{align*}
+  \mathrm{MISE} \leq c_1 h^{2 \beta} + \frac{c_2}{n h}.
+\end{align*}
+By choosing the optimal bandwidth as before, we arrive at the convergence rate
+\begin{align*}
+  \mathrm{MISE} \leq c n^{- 2 \beta / (2 \beta + 1)}.
+\end{align*}
+
+\paragraph{Additional remarks on the high-dimensional variants:} for $d$-dimensional density estimation, we can use the multivariate kernel density estimator
+\begin{align*}
+  \widehat{p}_n (x) = \frac{1}{n h^d} \sum_{i = 1}^n K \Big( \frac{x - X_i}{h} \Big),
+\end{align*}
+where $K$ is a multivariate kernel function. The analysis for the bias part is similar to the one-dimensional case --- you just need a $k$-th order multivariate kernel. For the variance part, we have
+\begin{align*}
+  \mathrm{var} \big( \widehat{p}_m (x)) \leq \frac{p_{\max}}{n h^d} \int K^2 (z) dz.
+\end{align*}
+Then by choosing the optimal bandwidth $h \asymp n^{- 1 / (2 \beta + d)}$, we have
+\begin{align*}
+  \mathrm{MSE} (x) &\leq c n^{- 2 \beta / (2 \beta + d)}, \qquad \mbox{for $d$-dimensional $\beta$-H\"{o}lder class}, ~\forall x\\
+  \mathrm{MISE} &\leq c n^{- 2 \beta / (2 \beta + d)}, \qquad \mbox{for $d$-dimensional Sobolev class}.
+\end{align*}
+
+
+\end{document}

@@ -1,0 +1,337 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=1in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{fancyhdr}
+\usepackage{bm}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+% Personal notation and theorem environments.
+\input{../final_macros.tex}
+
+\newcommand{\coursenumber}{STA355F}
+\newcommand{\coursetitle}{Theory of Statistical Practice}
+\newcommand{\courseterm}{Fall 2026}
+\newcounter{lecture}
+\setcounter{lecture}{9}
+\newcommand{\lecturenumber}{\arabic{lecture}}
+\newcommand{\lecturedate}{November 20, 2026}
+\newcommand{\lecturer}{Wenlong Mou}
+\newtheorem{assumption}{Assumption}
+\numberwithin{assumption}{lecture}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\coursenumber: \coursetitle}
+\fancyhead[R]{Lecture \lecturenumber}
+\fancyfoot[C]{\lecturenumber--\arabic{page}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\newtheorem{example}{Example}
+\numberwithin{theorem}{lecture}
+\numberwithin{proposition}{lecture}
+\numberwithin{lemma}{lecture}
+\numberwithin{claim}{lecture}
+\numberwithin{corollary}{lecture}
+\numberwithin{definition}{lecture}
+\numberwithin{conjecture}{lecture}
+\numberwithin{remark}{lecture}
+\numberwithin{example}{lecture}
+\numberwithin{equation}{lecture}
+\counterwithin*{section}{lecture}
+\renewcommand{\theHsection}{\arabic{lecture}.\arabic{section}}
+\renewcommand{\thepage}{\lecturenumber--\arabic{page}}
+
+\newcommand{\makelecturenotesheader}{%
+  \noindent
+  \textbf{\coursenumber: \coursetitle}%
+  \hfill
+  \textbf{\courseterm}
+
+  \begin{center}
+    {\Large\bfseries Lecture \lecturenumber: \lecturedate}
+  \end{center}
+
+  \noindent
+  \textbf{Lecturer:} \lecturer
+  \par\medskip
+  \hrule
+  \bigskip
+}
+
+\begin{document}
+
+\makelecturenotesheader
+
+\section{Minimax estimation}
+Recall that the worst-case risk of an estimator $\thetahat$ is defined as
+\begin{align*}
+  \bar{R} (\thetahat) = \sup_{\theta \in \Theta} R(\theta; \thetahat),
+\end{align*}
+and the minimax risk is defined as
+\begin{align*}
+  \bar{R}^* = \inf_{\thetahat} \bar{R} (\thetahat) = \inf_{\thetahat} \sup_{\theta \in \Theta} R(\theta; \thetahat).
+\end{align*}
+Game-theoretic interpretation: you can think of the statistical estimation problem as a two-player zero-sum game --- statistician vs. nature.
+\begin{itemize}
+ \item First, the statistician chooses an estimator $\thetahat$.
+ \item Then, the nature chooses a parameter $\theta \in \Theta$ to maximize the risk $R(\theta; \thetahat)$ after seeing the estimator $\thetahat$.
+\end{itemize}
+Note that the order of this game cannot be flipped: if the statistician can see the nature's choice of $\theta$, then the statistician can simply output $\thetahat = \theta$, and the risk is zero. Of course, this is unrealistic.
+
+An important concept in game theory is randomization: think of the rock-scissors-paper game. In this game, the equilibrium strategy is to randomize uniformly among the three choices. Actually, in game theory, the order of the game can often be flipped if we allow randomization.
+
+\begin{theorem}[von Neumann's minimax theorem]
+  Consider a two-player zero-sum game with payoff function $f(x, y)$, where $x \in \mathcal{X}$ is the strategy of player 1 and $y \in \mathcal{Y}$ is the strategy of player 2 (the first player pays $f(x, y)$ to the second player). Suppose $\mathcal{X}$ and $\mathcal{Y}$ are both finite sets. Then we have:
+\begin{align*}
+  \inf_{\pi_X} \sup_{\pi_Y} \Exs_{X \sim \pi_X, Y \sim \pi_Y} \big[ f(X, Y) \big] = \sup_{\pi_Y} \inf_{\pi_X} \Exs_{X \sim \pi_X, Y \sim \pi_Y} \big[ f(X, Y) \big].
+\end{align*}
+\end{theorem}
+e.g., in the rock-scissors-paper game, if you know the opponent's uniform randomization strategy, you cannot take advantage of it. The best you can do is to randomize uniformly as well.
+
+\paragraph{Going back to statistics:} an estimator $\thetahat$ can always be randomized, but the parameter $\theta$ is fixed in the original formulation. Now that if we allow the nature to randomize as well, we could possibly hope for some minimax theorem.
+
+Assuming that the parameter space and data space are both finite, von Neumann's minimax theorem implies that
+\begin{align*}
+  \inf_{\thetahat} \sup_{\theta \in \Theta} \Exs \big[ R(\theta; \thetahat) \big] = \sup_{\pi} \inf_{\thetahat} \Exs_{\theta \sim \pi} \big[ R(\theta; \thetahat) \big] = \sup_{\pi} \inf_{\thetahat} r_\pi (\thetahat),
+\end{align*}
+So the minimax risk is the worst-case Bayes risk, and the minimax estimator that achieves this risk is the Bayes estimator corresponding to the least favorable prior $\pi^*$ that achieves the supremum.
+
+Operationally, this gives us a method to find minimax estimators --- we first find Bayes risk and Bayes estimator for any possible prior, and then we find the least favorable prior that maximizes the Bayes risk. The corresponding Bayes estimator is the minimax estimator.
+
+But this is not always convenient to use in practice --- the parameter space and data space are often continuous (sometimes minimax theorem can still be valid in such cases, but the proof is more involved), and the least-favorable prior is often hard to find.
+
+\paragraph{Some special cases}
+\begin{proposition}
+  A constant-risk Bayes estimator $\thetahat$ is minimax.
+\end{proposition}
+Operationally, this tells us that we only need to construct a prior $\pi$ whose Bayes estimator has the same risk for all $\theta \in \Theta$.
+
+Proof: suppose that $\widetilde{\theta}$ is another estimator. Let the prior be $\pi$. Then we have:
+\begin{align*}
+  \sup_{\theta \in \Theta} R(\theta; \widetilde{\theta}) \geq \int R(\theta, \widetilde{\theta}) \pi (\theta) d \theta \geq \int R (\theta, \thetahat) \pi (\theta) d \theta = \sup_{\theta \in \Theta} R(\theta; \thetahat).
+\end{align*}
+This shows that $\thetahat$ has worst-case risk no larger than any other estimator, and hence is minimax.
+
+\begin{example}\upshape
+  Observing $X \sim \mathrm{Binom} (n, p)$ for some unknown $p \in [0, 1]$, and we want to estimate $p$ under squared error loss.
+
+  A natural choice is the empirical frequency estimator (which is also the MLE):
+  \begin{align*}
+    \widehat{p} (X) = \frac{X}{n}.
+  \end{align*}
+  Is it a constant-risk Bayes estimator? The risk of $\widehat{p}$ is
+  \begin{align*}
+    R (p, \widehat{p}) = \Exs_p \big[ (\widehat{p} - p)^2 \big] = \frac{p (1 - p)}{n},
+  \end{align*}
+  this is a function that depends on $p$, so it is not a constant-risk Bayes estimator.
+
+  Indeed, we can construct an estimator that has better worst-case risk than $\widehat{p}$. The construction is based on Beta-binomial conjugacy. Consider a prior distribution
+  \begin{align*}
+    \pi = \mathrm{Beta} (\alpha, \beta).
+  \end{align*}
+  The Beta-binomial conjugacy tells us that for this prior, the posterior distribution takes the form
+  \begin{align*}
+    \Pi (p \mid X) = \mathrm{Beta} (\alpha + X, \beta + n - X).
+  \end{align*}
+  (intuitively, the prior is adding pseudo-counts to the observed counts). The posterior mean (Bayes estimator) is
+  \begin{align*}
+    \widehat{p}_\pi (X) = \frac{\alpha + X}{\alpha + \beta + n}.
+  \end{align*}
+  The risk of this estimator is
+  \begin{align*}
+    R(p, \widehat{p}_\pi) &= \Exs_p \big[ (\widehat{p}_\pi - p)^2 \big] = \frac{n p (1 - p) + \big( \alpha (1 - p) - \beta p \big)^2}{(\alpha + \beta + n)^2}.
+  \end{align*}
+  The numerator is a quadratic function of $p$, and we can choose $\alpha$ and $\beta$ carefully such that the coefficients of $p^2$ and $p$ are both zero, so that the risk is a constant function of $p$. Solving for $(\alpha, \beta)$ gives
+  \begin{align*}
+    \alpha = \beta = \frac{\sqrt{n}}{2}.
+  \end{align*}
+  The risk of the corresponding Bayes estimator is
+  \begin{align*}
+    R(p, \widehat{p}_\pi) = \frac{1}{4 (\sqrt{n} + 1)^2},
+  \end{align*}
+  which is a constant function of $p$. So this Bayes estimator is a constant-risk Bayes estimator, and hence is minimax. $1 / 4 (\sqrt{n} + 1)^2$ is the minimax risk for this problem.
+
+  It is easy to see that the worst-case risk of the empirical frequency estimator $\widehat{p}$ is $1 / 4 n$, which is larger than the minimax risk $1 / 4 (\sqrt{n} + 1)^2$.
+\end{example}
+Does it mean that the empirical frequency estimator is a bad estimator? Not really. Comparing the two risk functions:
+\begin{align*}
+  R(p, \widehat{p}) = \frac{p (1 - p)}{n}, \quad R(p, \widehat{p}_\pi) = \frac{1}{4 (\sqrt{n} + 1)^2}.
+\end{align*}
+\begin{itemize}
+  \item The gap between the worst-case risks is small: $1 / 4 n - 1 / 4 (\sqrt{n} + 1)^2 \approx 1 / 2 n^{3/2}$. If $n$ is large, this gap is negligible.
+  \item Beyond the worst case, for a ``typical'' $p$, the empirical frequency estimator $\widehat{p}$ has smaller risk than the minimax estimator $\widehat{p}_\pi$. For example, when $p = 1/3$, we have $R(1/3, \widehat{p}) = \frac{2}{9 n}$, which is smaller than $1 / 4 (\sqrt{n} + 1)^2$ for large $n$. So the empirical frequency estimator adapts better to the difficulty of the problem instance.
+\end{itemize}
+Overall, this example shows a limitation of the minimax criterion --- it is too pessimistic, and it does not take into account the difficulty of the problem instance. To fix this, people have also considered local minimax estimators, which requires the estimator to be optimal within a local neighborhood of any true parameter $\theta$ (especially asymptotically as $n \to \infty$).
+
+\paragraph{Another special case:} sometimes we cannot find a constant-risk Bayes estimator. We need a generalization of the previous proposition.
+\begin{proposition}
+  Consider a sequence of priors $(\pi_j)_{j \geq 1}$, and let $\thetahat_{\pi_j}$ be the corresponding Bayes estimator, and let $r_j$ be the Bayes risk. If there exists an estimator $\thetahat$ such that
+  \begin{align*}
+    \lim_j r_j \geq \sup_{\theta \in \Theta} R(\theta; \thetahat),
+  \end{align*}
+  then $\thetahat$ is minimax, and $\lim_j r_j$ is the minimax risk.
+\end{proposition}
+Intuitively, this proposition allows to find the minimax estimator by finding the limit of a sequence of prior distributions (which may not have a limit).
+
+Proof: for any estimator $\widetilde{\theta}$, we have
+\begin{align*}
+  \sup_{\theta \in \Theta} R(\theta, \widetilde{\theta}) \geq \int_\Theta R(\theta, \widetilde{\theta}) \pi_j (\theta) d\theta \geq r_j, \qquad \text{for all } j.
+\end{align*}
+By taking the limit on RHS, we have
+\begin{align*}
+\sup_{\theta \in \Theta} R(\theta, \widetilde{\theta})  \geq \lim_{j} r_j \geq \sup_{\theta \in \Theta} R(\theta, \thetahat).
+\end{align*}
+\begin{example}\upshape
+  Let $X_1, X_2, \cdots, X_n \simiid \mathcal{N} (\theta, 1)$. We want to estimate $\theta$ under squared error loss. Here we use Gaussian--Gaussian conjugacy to construct a sequence of priors. Consider a sequence of priors $\pi_j = \mathcal{N} (0, j^2)$. The posterior distribution is
+  \begin{align*}
+    \Pi_j (\theta \mid X_1, \cdots, X_n) = \mathcal{N} \Big( \frac{j^2 n \bar{X}_n}{j^2 n + 1}, \frac{j^2}{j^2 n + 1} \Big).
+  \end{align*}
+  The Bayes estimator is the posterior mean:
+  \begin{align*}
+    \thetahat_{\pi_j} = \frac{j^2 n \bar{X}_n}{j^2 n + 1}.
+  \end{align*}
+  The Bayes risk is
+  \begin{align*}
+    r_j = \Exs_{\theta \sim \pi_j} \Exs_\theta \big[ (\thetahat_{\pi_j} - \theta)^2 \big] = \frac{j^2}{j^2 n + 1}.
+  \end{align*}
+  As $j \to \infty$, we have $r_j \to 1 / n$. On the other hand, the empirical mean $\bar{X}_n$ has risk $R(\theta, \bar{X}_n) = 1 / n$ for all $\theta$. So by the previous proposition, we conclude that $\bar{X}_n$ is minimax, and the minimax risk is $1 / n$.
+\end{example}
+
+\subsection{Remarks on the conjugacy pair}
+In our examples, we used Beta--Binomial and Gaussian--Gaussian conjugacy pairs to construct constant-risk Bayes estimators. In general, a conjugacy pair is a pair of prior and likelihood distributions such that the posterior distribution belongs to the same family as the prior distribution.
+\begin{itemize}
+\item $\pi = \mathrm{Beta} (\alpha, \beta)$ and $X \sim \mathrm{Binom} (n, p)$, then the posterior distribution is $\Pi (p \mid X) = \mathrm{Beta} (\alpha + X, \beta + n - X)$.
+\item $\pi = \mathcal{N} (\mu_0, \sigma_0^2)$ and $X \sim \mathcal{N} (\theta, \sigma^2)$, then the posterior distribution is
+  \[
+    \Pi (\theta \mid X) = \mathcal{N} \Big( \frac{\sigma^2 \mu_0 + n \sigma_0^2 \bar{X}_n}{\sigma^2 + n \sigma_0^2}, \frac{\sigma^2 \sigma_0^2}{\sigma^2 + n \sigma_0^2} \Big).
+  \]
+\end{itemize}
+There are other cases as well. In your exam, you do not need to memorize conjugacy pairs. If we use conjugacy pairs, we will provide the necessary information.
+
+Conjugacy pair is used only to simplify computation --- it allows us get closed-form expressions for the posterior distribution and Bayes estimator. In general, we can compute the posterior distribution approximately using Markov chain Monte Carlo (MCMC) or variational inference methods.
+
+\section{Another decision-theoretic criteria: admissibility}
+\begin{definition}[admissibility]
+  Let $\thetahat$ be an estimator. We say that $\thetahat$ is inadmissible if there exists another estimator $\widetilde{\theta}$ such that
+  \begin{align*}
+    R(\theta, \widetilde{\theta}) \leq R(\theta, \thetahat), \quad \text{for all } \theta \in \Theta,
+  \end{align*}
+  and the inequality is strict for some $\theta \in \Theta$. If an estimator is not inadmissible, we say that it is admissible.
+\end{definition}
+This notion only helps us rule out some ``bad'' estimators. There also exists ``stupid'' admissible estimators.
+
+e.g. $X_1, X_2, \cdots, X_n \simiid \mathcal{N} (\theta, 1)$, and we want to estimate $\theta$. Consider the estimator $\widehat{\theta}_n = 0$. This estimator is actually admissible, because any other estimator $\widetilde{\theta}$ that is not identically zero must have non-zero risk at $\theta = 0$, and hence cannot dominate $\widehat{\theta}_n$. However, this estimator is clearly not a good estimator.
+
+Admissibility is closely related to Bayes estimators.
+\begin{itemize}
+  \item Any Bayes estimator is admissible, provided that the prior distribution has full support on $\Theta$.
+  \item Under certain regularity conditions, any admissible estimator is a Bayes estimator (or a limit of Bayes estimators).
+\end{itemize}
+
+\paragraph{Stein's paradox:} Let us consider the estimation problem: for $X_1, X_2, \cdots, X_n \simiid \mathcal{N} (\theta, I_d)$, for some $\theta \in \real^d$. We want to estimate $\theta$ under squared error loss, with the risk function
+\begin{align*}
+  R(\theta, \thetahat) = \Exs_\theta \big[ \vecnorm{\thetahat - \theta}{2}^2 \big].
+\end{align*}
+A very natural choice is the empirical mean estimator $\bar{X}_n$.
+
+\begin{theorem}[James--Stein]
+  If $d \geq 3$, the empirical mean estimator $\bar{X}_n$ is inadmissible. In fact, we can take the James--Stein estimator
+  \begin{align*}
+    \thetahat_{\mathrm{JS}} = \Big(1 - \frac{d - 2}{n \vecnorm{\bar{X}_n}{2}^2} \Big) \bar{X}_n.
+  \end{align*}
+  In particular, we have
+  \begin{align*}
+    \Exs_\theta \big[ \vecnorm{\thetahat_{\mathrm{JS}} - \theta}{2}^2 \big] = \frac{d}{n} - \Exs_\theta \Big[ \Big( \frac{d - 2}{n \vecnorm{\bar{X}_n}{2}^2} \Big)^2 \Big],
+    \end{align*}
+    which strictly improves the risk of the empirical mean estimator $\bar{X}_n$ for all $\theta \in \real^d$.
+\end{theorem}
+Remarks:
+\begin{itemize}
+\item James--Stein estimator is doing shrinkage adaptively. Bayes estimator for a Gaussian prior is also a shrinkage estimator, but it shrinks with fixed strength. So its risk becomes larger when $\theta$ is far away from the origin. James--Stein estimator shrinks more when $\bar{X}_n$ is close to the origin, and shrinks less when $\bar{X}_n$ is far away from the origin.
+\item James--Stein estimator is also inadmissible, and you may improve it by, e.g., clipping the shrinkage factor to be non-negative. But on the other hand, the idea of adaptive shrinkage is of independent interests in modern contexts.
+\item The improvement of James--Stein estimator over empirical mean is not really significant when $\theta$ is bounded away from origin, while the latter is simpler. So it is still widely used in practice.
+\end{itemize}
+
+\section{A brief introduction to the theory of Bayesian statistics}
+From the lecture on Bayes risk and Bayes estimator, we have already discussed the concepts of prior distribution, posterior distribution, and Bayes estimator.
+
+\subsection{Uncertainty quantification in Bayesian setup}
+Thinking from the Bayesian perspective, where the unknown parameter $\theta$ is drawn from $\pi$, the posterior distribution $\Pi (\theta \mid X)$ quantifies the uncertainty about $\theta$ after observing the data $X$.
+
+To turn this into an interval, we consider the concept of credible interval (also called posterior interval): for any $\alpha \in (0, 1)$, a $(1 - \alpha)$-credible interval is an interval $C(X)$ such that
+\begin{align*}
+  \Pi (\theta \in C(X) \mid X) = 1 - \alpha.
+\end{align*}
+Warning: this is different from the frequentist confidence interval, which is defined as a random interval that contains the deterministic true parameter $\theta$ with probability $1 - \alpha$. In contrast, the credible interval is a deterministic interval (conditionally on data) that contains the random parameter $\theta$ with probability $1 - \alpha$.
+
+\subsection{Asymptotic properties of Bayesian estimators}
+Problem setup: we observe $\mathrm{i.i.d.}$ data $X_1, X_2, \cdots, X_n \simiid \Prob_{\theta^*}$ for some deterministic true parameter $\theta^* \in \Theta$. Suppose that we use a prior distribution $\pi$ on $\Theta$, and we compute the posterior distribution $\Pi (\theta \mid X_1, \cdots, X_n)$.
+
+(Here, we are trying to analyze Bayesian estimators from a frequentist perspective, where the true parameter is deterministic. The Bayesian posterior is just a method to construct an estimator, not a statement about the randomness of the true parameter.)
+
+Under the following two conditions:
+\begin{itemize}
+\item The prior $\pi$ has positive mass around the true parameter $\theta^*$, i.e., for any $\varepsilon > 0$, consider the $\varepsilon$-ball around $\theta^*$, the prior mass of this ball is positive. (indeed, in the general version, we use a Kullback--Leibler neighborhood instead of a ball, but the idea is similar)
+\item Consider the testing problem $H_0: \theta = \theta^*$ vs. $H_1: \vecnorm{\theta - \thetastar}{2} \geq \varepsilon$. For any $\varepsilon > 0$, there exists a sequence of tests $\phi_n$ such that the probabilities of both types of errors converge uniformly to zero as $n \to \infty$.
+\end{itemize}
+The first condition is necessary to ensure that the prior covers the true parameter, and the second condition is basically saying that the signal is detectable.
+
+Then we have the following result:
+\begin{theorem}[Schwartz]
+  Under above conditions, the posterior distribution is consistent, i.e., for any $\varepsilon > 0$, we have
+  \begin{align*}
+    \Pi \Big( \vecnorm{\theta - \thetastar}{2} > \varepsilon
+    \mid X_1, \cdots, X_n \Big) \xrightarrow{p} 0,
+    \end{align*}
+    as $n \to \infty$.
+\end{theorem}
+Intuitively, posterior consistency means that as we observe more and more data, the posterior distribution concentrates around the true parameter $\theta^*$, and the uncertainty about $\theta$ decreases.
+
+\paragraph{Asymptotic shape of the posterior:}
+\begin{theorem}[Bernstein--von Mises]
+  Under regularity conditions (the same as those for the asymptotic normality of MLE), the posterior distribution is asymptotically normal, i.e., we have
+  \begin{align*}
+    d_{\mathrm{TV}} \Big( \Pi (\theta \mid X_1, \cdots, X_n), \mathcal{N} (\thetahat_n, (nI(\theta^*))^{-1}) \Big) \xrightarrow{p} 0,
+  \end{align*}
+  where $\thetahat_n$ is the MLE, and $I(\theta^*)$ is the Fisher information matrix at $\theta^*$. Here $d_{\mathrm{TV}}$ is the total variation distance between two distributions.
+\end{theorem}
+Roughly speaking, the limiting shape of the posterior distribution is a Gaussian distribution centered at the MLE, with covariance matrix equal to the inverse of the Fisher information matrix. This is also the distribution we use for the uncertainty quantification of the frequentist MLE. So
+\begin{itemize}
+  \item The credible intervals based on the posterior distribution is asymptotically equivalent to the confidence intervals based on the MLE.
+  \item But interpretations are completely different.
+  \item This is a coincidence in the well-specified regular parametric models.
+\end{itemize}
+
+\section{Regression models}
+General framework: suppose we have $\mathrm{i.i.d.}$ data $(X_i, Y_i)_{i = 1}^n \simiid \Prob$, where $Y_i \in \real$. Here, we are not necessarily interested in learning about the full distribution $\Prob$. But instead, we are only interested in learning the function
+\begin{align*}
+  f^* (x) = \Exs \big[Y \mid X = x \big].
+\end{align*}
+In practice, this is useful because $f^*$ is the best prediction of $Y$ given $X$ in terms of mean squared error.
+Usually, we try to fit $f^*$ using a class of functions $\mathcal{F}$.
+
+Examples:
+\begin{itemize}
+  \item Linear regression: $\mathcal{F} = \{ x \mapsto \theta^\top \phi (x): \theta \in \real^d\}$, for some known feature map $\phi: \mathcal{X} \to \real^d$.
+  \item Sparse linear regression: we use a subset of the function class above, where only $k < d$ coordinates of $\theta$ are non-zero.
+  \item Neural networks: $\mathcal{F}$ is the class of functions that can be represented by a neural network with a given architecture.
+  \item Nonparametric regression: $\mathcal{F}$ is a class of functions that satisfy certain smoothness or shape conditions, e.g., Lipschitz functions, high-order smooth functions, monotone functions, convex functions, etc.
+\end{itemize}
+\subsection{Linear regression}
+For simplicity, we just use idenitity feature map $\phi (x) = x$, and we assume that $X_i \in \real^d$. The ordinary least squares (OLS) estimator is defined as
+\begin{align*}
+  \widehat{\beta}_n \mydefn \arg\min_{\beta \in \real^d} \sum_{i=1}^n (Y_i - X_i^\top \beta)^2.
+\end{align*}
+(one may add an intercept term by replacing $X_i$ with $(1, X_i^\top)^\top$). The OLS estimator has a closed-form solution:
+\begin{align*}
+  \widehat{\beta}_n = (X^\top X)^{-1} X^\top Y,
+\end{align*}
+where $X \in \real^{n \times d}$ is the design matrix with rows $X_i^\top$, and $Y \in \real^n$ is the response vector with entries $Y_i$.
+
+Another interpretation: assuming that $Y_i = X_i^\top \beta^* + \varepsilon_i$, where $\varepsilon_i \sim \mathcal{N} (0, \sigma^2)$ are independent noise terms, then the OLS estimator is also the maximum likelihood estimator (MLE) of $\beta^*$. But the use of OLS does not require the Gaussian assumption --- it is just a method.
+
+\end{document}
