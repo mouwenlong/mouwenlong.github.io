@@ -1,0 +1,293 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=1in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{fancyhdr}
+\usepackage{bm}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+% Personal notation and theorem environments.
+\input{../final_macros.tex}
+
+\newcommand{\coursenumber}{STA355F}
+\newcommand{\coursetitle}{Theory of Statistical Practice}
+\newcommand{\courseterm}{Fall 2026}
+\newcounter{lecture}
+\setcounter{lecture}{10}
+\newcommand{\lecturenumber}{\arabic{lecture}}
+\newcommand{\lecturedate}{November 27, 2026}
+\newcommand{\lecturer}{Wenlong Mou}
+\newtheorem{assumption}{Assumption}
+\numberwithin{assumption}{lecture}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\coursenumber: \coursetitle}
+\fancyhead[R]{Lecture \lecturenumber}
+\fancyfoot[C]{\lecturenumber--\arabic{page}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\newtheorem{example}{Example}
+\numberwithin{theorem}{lecture}
+\numberwithin{proposition}{lecture}
+\numberwithin{lemma}{lecture}
+\numberwithin{claim}{lecture}
+\numberwithin{corollary}{lecture}
+\numberwithin{definition}{lecture}
+\numberwithin{conjecture}{lecture}
+\numberwithin{remark}{lecture}
+\numberwithin{example}{lecture}
+\numberwithin{equation}{lecture}
+\counterwithin*{section}{lecture}
+\renewcommand{\theHsection}{\arabic{lecture}.\arabic{section}}
+\renewcommand{\thepage}{\lecturenumber--\arabic{page}}
+
+\newcommand{\makelecturenotesheader}{%
+  \noindent
+  \textbf{\coursenumber: \coursetitle}%
+  \hfill
+  \textbf{\courseterm}
+
+  \begin{center}
+    {\Large\bfseries Lecture \lecturenumber: \lecturedate}
+  \end{center}
+
+  \noindent
+  \textbf{Lecturer:} \lecturer
+  \par\medskip
+  \hrule
+  \bigskip
+}
+
+\begin{document}
+
+\makelecturenotesheader
+
+\section{Linear regression continued}
+Assuming a linear model:
+\begin{align*}
+  Y_i = \beta_*^\top X_i + \varepsilon_i,
+\end{align*}
+where $\varepsilon_i$'s are noises, satisfying $\Exs[\varepsilon_i \mid X_i] = 0$ and $\var (\varepsilon_i \mid X_i) < + \infty$. Note that this assumption only requires that $\Exs [Y \mid X = x]$ is a linear function of $x$. Under this assumption, we have
+\begin{align*}
+  \Exs \big[ \widehat{\beta}_n \mid X_1, X_2, \cdots, X_n \big] = \beta^*,
+\end{align*}
+and therefore, by the law of total expectation, we have $\Exs [\widehat{\beta}_n] = \beta^*$, i.e., the OLS estimator is unbiased.
+
+For the conditional variance, (for simplicity) we consider the case where the noise is independent of $X_i$, and also i.i.d., with variance $\sigma^2$. Then we have
+\begin{align*}
+  \cov (\widehat{\beta}_n \mid X_1, X_2, \cdots, X_n) = \sigma^2 (X^\top X)^{-1},
+\end{align*}
+Proof is straightforward:
+\begin{align*}
+  \widehat{\beta}_n - \beta^* = (X^\top X)^{-1} X^\top Y - \beta^* = (X^\top X)^{-1} X^\top \underbrace{(Y - X \beta^*)}_{ = \varepsilon \in \real^n} = (X^\top X)^{-1} X^\top \varepsilon.
+\end{align*}
+Now by imposing probabilistic assumptions:
+\begin{itemize}
+  \item If the linear model is well-specified, i.e., $\Exs[\varepsilon_i \mid X_i] = 0$. (i.e. conditional expectation of $Y$ is linear in $X$), then we have $\Exs [\widehat{\beta}_n \mid X_1, X_2, \cdots, X_n] = \beta^*$, and hence $\widehat{\beta}_n$ is unbiased.
+  \item If the noise has finite conditional variance, then we can compute
+  \begin{align*}
+    \cov (\widehat{\beta}_n \mid X_1, X_2, \cdots, X_n) = (X^\top X)^{-1} X^\top \cov (\varepsilon \mid X_1, X_2, \cdots, X_n) X (X^\top X)^{-1}.
+  \end{align*}
+  When the noise is i.i.d. and independent of $X$, we can simplify the expression to $\cov (\widehat{\beta}_n \mid X_1, X_2, \cdots, X_n) = \sigma^2 (X^\top X)^{-1}$.
+\end{itemize}
+\subsection{Asymptotic properties}
+Assuming that the data $(X_i, Y_i)$ are i.i.d., and that the additive noises $\varepsilon_i$ are independent of $X_i$, with zero mean and finite variance $\sigma^2$. Then we have
+\begin{theorem}
+  Under above setup, assuming that $\Exs [X_1 X_1^\top] \succ 0$, we have
+  \begin{align*}
+    \sqrt{n} \big( \widehat{\beta}_n - \beta^* \big) \xrightarrow{d} \mathcal{N} \big(0, \sigma^2 (\Exs[X_1 X_1^\top])^{-1} \big).
+  \end{align*}
+\end{theorem}
+Proof idea: we note that
+\begin{align*}
+  \widehat{\beta}_n - \beta^* =\Big( \underbrace{ \frac{1}{n} \sum_{i = 1}^n X_i X_i^\top }_{\xrightarrow{p} \Exs[X_1 X_1^\top]}\Big)^{-1} \underbrace{\Big( \frac{1}{n} \sum_{i = 1}^n X_i \varepsilon_i \Big)}_{\xrightarrow{d} \mathcal{N}(0, \sigma^2 \Exs[X_1 X_1^\top])}.
+\end{align*}
+Following this line of analysis, we can also drop the independent noise assumption. Assuming only the linear model and finite moments, we can show that
+\begin{align*}
+  \sqrt{n} \big( \widehat{\beta}_n - \beta^* \big) \xrightarrow{d} \mathcal{N} \Big(0, (\Exs[X_1 X_1^\top])^{-1} \Exs[\varepsilon_1^2 X_1 X_1^\top] (\Exs[X_1 X_1^\top])^{-1} \Big).
+\end{align*}
+This works even if $\varepsilon$ depends on $X$. But we also note that merely the finiteness of second moments $\Exs [\varepsilon^2] < \infty$ and $\Exs [\vecnorm{X}{2}^2] < \infty$ is not enough to guarantee the asymptotic normality of $\widehat{\beta}_n$. We need $\Exs[\varepsilon^2 \vecnorm{X}{2}^2] < \infty$.
+
+\subsection{Inference with a linear model} linear model belongs to the applicable regime of a lot of methodologies we discussed in this course, and we can use them to construct confidence intervals and hypothesis tests for the regression coefficients $\beta^*$.
+
+\paragraph{Straightforward approach:} plug-in estimation for the asymptotic variance:
+\begin{align*}
+  \widehat{\Sigma} = \frac{1}{n} \sum_{i = 1}^n X_i X_i^\top, \quad \widehat{\sigma}^2 = \frac{1}{n - d} \sum_{i = 1}^n (Y_i - X_i^\top \widehat{\beta}_n)^2.
+\end{align*}
+Here we normalize by $(n - d)$ instead of $n$ to account for the degrees of freedom used in estimating $\beta^*$. This leads to conditional unbiasedness of $\widehat{\sigma}^2$ given $X_1, X_2, \cdots, X_n$, while asymptotically it does not matter whether we normalize by $n$ or $n - d$.
+
+We can apply Slutzky's theorem to show that
+\begin{align*}
+  \frac{\sqrt{n}}{\widehat{\sigma}} \widehat{\Sigma}^{1/2} (\widehat{\beta}_n - \beta^*) \xrightarrow{d} \mathcal{N} (0,  I_d).
+\end{align*}
+So that we can apply Wald-type confidence intervals and Wald-type hypothesis tests for $\beta^*$.
+
+When the noises are not i.i.d., we can
+\begin{itemize}
+  \item We can still use the same plug-in estimator for $\widehat{\Sigma}$, and for the matrix $\Exs[\varepsilon^2 X X^\top]$, we can use the plug-in estimator
+  \begin{align*}
+    \widehat{\Sigma}_\varepsilon = \frac{1}{n} \sum_{i = 1}^n (Y_i - X_i^\top \widehat{\beta}_n)^2 X_i X_i^\top.
+  \end{align*}
+  Asymptotically, this is a consistent estimator of $\Exs[\varepsilon^2 X X^\top]$, and we can use it to construct Wald-type confidence intervals and Wald-type hypothesis tests for $\beta^*$.
+  \item Alternatively, we can use the bootstrap method to construct confidence intervals for $\beta^*$.
+\end{itemize}
+
+\subsection{Removing more assumptions --- mis-specified models}
+What if we do not assume a linear model? In practice, a linear model may never be exactly true. All models are wrong, but some are useful. So we care about finding good approximations of the true regression function $f^* (x) = \Exs [Y \mid X = x]$. In that case, where does $\widehat{\beta}_n$ converge to? In particular, here we do not have a well-defined $\beta^*$.
+
+Using the standard $M$-estimation theory (or directly applying the law of large numbers), we can show that
+\begin{align*}
+  \widehat{\beta}_n \xrightarrow{p} \bar{\beta} \mydefn \arg\min_{\beta \in \real^d} \Exs \big[ (Y - X^\top \beta)^2 \big] = \arg\min_{\beta \in \real^d} \Exs \big[ (f^* (X) - X^\top \beta)^2 \big].
+\end{align*}
+So $\widehat{\beta}_n$ converges to the best linear approximation of $f^*$ in terms of mean squared error. Asymptotic normality can also be established, and we have
+\begin{align*}
+  \sqrt{n} (\widehat{\beta}_n - \bar{\beta}) \xrightarrow{d} \mathcal{N} \Big(0, (\Exs[X X^\top])^{-1} \Exs[ (Y - \widebar{\beta}^\top X)^2 X X^\top] (\Exs[X X^\top])^{-1} \Big).
+\end{align*}
+
+\subsection{Other extensions and inference procedures}
+\paragraph{Prediction interval:} sometimes, we do not care about the regression coefficients $\beta^*$, but we want to predict the response $Y (x_0)$ for a new observation $x_0$. The prediction is straightforward: we use the fitted model to predict $Y (x_0)$ by $\widehat{Y} (x_0) = x_0^\top \widehat{\beta}_n$. But sometimes, we care about the uncertainty quantification for this prediction.
+
+Goal: construct an interval $C(x_0)$ (based on data) such that
+\begin{align*}
+  \Prob \big( Y  \in C(x_0) \mid X = x_0 \big) \geq 1 - \alpha.
+\end{align*}
+Note: here both $Y$ and $C (x_0)$ are random. Sometimes we also remove the conditioning on $X$, and want to find interval-valued function $C(X)$ such that
+\begin{align*}
+  \Prob \big( Y \in C(X) \big) \geq 1 - \alpha.
+\end{align*}
+Note: here $Y$ and $X$ and $C$ are all random. $C$ is constructed based on the data $(X_i, Y_i)_{i = 1}^n$, which is independent of $(X, Y)$.
+
+In general, construction of prediction intervals is an active research area, and there are many methods. The simplest one requires additional assumptions on the noise distribution.
+
+Assuming that the linear model is well-specified, and the noises are i.i.d. Gaussian $\mathcal{N} (0, \sigma^2)$, then we can construct a prediction interval for $Y (x_0)$ as
+\begin{align*}
+  \widehat{\beta}_n^\top x_0 \pm z_{1 - \alpha / 2} \sqrt{\widehat{\sigma}^2 + \frac{\widehat{\sigma}^2}{n} x_0^\top \widehat{\Sigma}^{-1} x_0},
+\end{align*}
+where $\widehat{\sigma}^2$ and $\widehat{\Sigma}$ are the plug-in estimators for $\sigma^2$ and $\Exs[X X^\top]$, respectively, and $z_{1 - \alpha / 2}$ is the $(1 - \alpha / 2)$-quantile of the standard normal distribution. By Slutzky's theorem, this prediction interval is asymptotically valid.
+
+\subsection{Model selection in linear regression}
+Overfitting: small training error does not necessarily imply small test error. In fact, if we use a very flexible model, we can always fit the training data perfectly, but the test error may be large. This is called overfitting.
+
+In linear regression,
+\begin{itemize}
+  \item Training error:
+  \begin{align*}
+    \widehat{R}_{\mathrm{train}} = \frac{1}{n} \sum_{i = 1}^n (Y_i - X_i^\top \widehat{\beta}_n)^2.
+  \end{align*}
+  \item In-sample prediction error:
+  \begin{align*}
+    \widehat{R}_{\mathrm{in}} = \frac{1}{n} \sum_{i = 1}^n (Y_i^* - X_i^\top \widehat{\beta}_{n})^2,
+  \end{align*}
+  where $Y_i^*$ is a new response for the same covariate $X_i$.
+  \item Test error:
+  \begin{align*}
+    \widebar{R} = \Exs \big[ (Y^* - X^{*\top} \widehat{\beta}_n)^2 \mid (X_i, Y_i)_{i = 1}^n \big],
+  \end{align*}
+  where $(X^*, Y^*)$ is a new observation independent of the training data.
+\end{itemize}
+In linear regression, the model selection problem usually boils down to selecting a subset of features.
+
+\paragraph{Classical method: Mallow's $C_p$ statistic} Consider linear regression using a subset $S$ of the covariate variables. We estimate the prediction risk by
+\begin{align*}
+  \widehat{R} (S) = \widehat{R}_{\mathrm{train}} (S) + 2 |S| \widehat{\sigma}^2,
+\end{align*}
+and the model selection can be guided by minimizing $\widehat{R} (S)$.
+
+Note: if we directly try to minimize the training error $\widehat{R}_{\mathrm{train}} (S)$, we will always choose the largest model, which is overfitting. The second term $2 |S| \widehat{\sigma}^2$ is a penalty for model complexity, which prevents overfitting.
+
+\subsubsection{Cross validation}
+This is a more general method, applicable to any model class.
+
+Idea: split the data into training set and validation set. Fit the model on the training set, and evaluate the prediction error on the validation set.
+
+\begin{itemize}
+  \item Let $(X_i, Y_i)_{i = 1}^n$ be the training set. Fit the model $\widehat{f}_n$ on the training set.
+  \item Let $(X_i', Y_i')_{i = 1}^m$ be the validation set. Evaluate the prediction error on the validation set:
+  \begin{align*}
+    \widehat{R}_{\mathrm{val}} = \frac{1}{m} \sum_{i = 1}^m (Y_i' - \widehat{f}_n (X_i'))^2.
+  \end{align*}
+\end{itemize}
+Since the data are i.i.d., the validation set is independent of the training set, and we have
+\begin{align*}
+    \Exs [\widehat{R}_{\mathrm{val}} \mid (X_i, Y_i)_{i = 1}^n] = \Exs \big[ (Y - \widehat{f}_n (X))^2 \mid (X_i, Y_i)_{i = 1}^n \big] = \widebar{R}.
+\end{align*}
+This allows us to estimate the test error $\widebar{R}$ using the validation set. We can use this to select a model that minimizes the estimated test error.
+
+\paragraph{$K$-fold cross validation:} In order to maintain unbiasedness while reducing the variance, we use $K$-fold cross validation. We split the data into $K$ subgroups.
+\begin{itemize}
+  \item For each $k = 1, 2, \cdots, K$, we use the $k$-th subgroup as the validation set, and the remaining $K - 1$ subgroups as the training set. We fit the model $\widehat{f}_{-k}$ on the training set, and evaluate the prediction error on the validation set:
+  \begin{align*}
+    \widehat{R}_{\mathrm{val}}^{(k)} = \frac{1}{m_k} \sum_{i \in \text{validation set } k} (Y_i - \widehat{f}_{-k} (X_i))^2,
+  \end{align*}
+  where $m_k$ is the size of the $k$-th validation set.
+  \item Estimate the test error by averaging over the $K$ folds:
+  \begin{align*}
+    \widehat{R}_{\mathrm{CV}} = \frac{1}{K} \sum_{k = 1}^K \widehat{R}_{\mathrm{val}}^{(k)}.
+  \end{align*}
+\end{itemize}
+Then we can select the model that minimizes $\widehat{R}_{\mathrm{CV}}$.
+
+\section{Logistic regression}
+Model: we have $\mathrm{i.i.d.}$ data $(X_i, Y_i)_{i = 1}^n$, where $Y_i \in \{0, 1\}$. We assume that
+$\Prob (Y_i = 1 \mid X_i) = p^* (X_i)$, where the function $p^*$ takes a particular parametric form, depending on $X_i^\top \beta^*$.
+
+What model to choose?
+\begin{itemize}
+  \item If we just assume linear model directly $p^* (X_i) = X_i^\top \beta^*$, then we may have $p^* (X_i) < 0$ or $p^* (X_i) > 1$, which is not valid for a probability.
+  \item Instead, we choose a link function, and let $p^* (X_i) = \sigma (X_i^\top \beta^*)$. The link function $\sigma$ needs to map $\real$ to $(0, 1)$. The link function needs to be smooth, and monotonically increasing.
+\end{itemize}
+Practical choice:
+\begin{align*}
+  \sigma (x) = \frac{1}{1 + e^{-x}}.
+\end{align*}
+(This is just a convenient choice, and there are other choices as well. In single-index models, we can even estimate the link function from data, but we will not discuss that in this course.)
+
+Assuming that
+\begin{align*}
+  Y_i \mid X_i \sim \mathrm{Ber} (\sigma (X_i^\top \beta^*)),
+\end{align*}
+where $\beta^* \in \real^d$ is the unknown parameter.
+
+The log-likelihood function (for the $Y|X$ part) is
+\begin{align*}
+  \ell_n (\beta) &= \sum_{i = 1}^n \Big[ Y_i \log \sigma (X_i^\top \beta) + (1 - Y_i) \log (1 - \sigma (X_i^\top \beta)) \Big]\\
+  &= \sum_{i = 1}^n \Big[ Y_i X_i^\top \beta - \log (1 + e^{X_i^\top \beta}) \Big].
+\end{align*}
+This is easy for optimization --- $\ell_n$ is a concave function of $\beta$, and we can use gradient ascent or Newton's method to find the MLE $\widehat{\beta}_n$.
+
+\paragraph{Asymptotic properties:} Assuming that the model is well-specified, and that $\Exs [\vecnorm{X}{2}^2] < + \infty$, and $\Exs [\sigma (X^\top \beta^*) (1 - \sigma (X^\top \beta^*)) X X^\top] \succ 0$, then we have
+
+\begin{itemize}
+  \item $\widehat{\beta}_n \xrightarrow{p} \beta^*$, i.e., the MLE is consistent.
+  \item Asymptotic normality:
+  \begin{align*}
+    \sqrt{n} (\widehat{\beta}_n - \beta^*) \xrightarrow{d} \mathcal{N} \Big(0, \big(\Exs [\sigma (X^\top \beta^*) (1 - \sigma (X^\top \beta^*)) X X^\top] \big)^{-1} \Big),
+  \end{align*}
+  where the covariance matrix is the inverse of the Fisher information matrix.
+\end{itemize}
+We can also perform uncertainty quantification for $\beta^*$ using this asymptotic normality result. The natural plug-in estimator for the covariance matrix is
+\begin{align*}
+  \widehat{\Sigma} = \frac{1}{n} \sum_{i = 1}^n \sigma (X_i^\top \widehat{\beta}_n) (1 - \sigma (X_i^\top \widehat{\beta}_n)) X_i X_i^\top.
+\end{align*}
+
+
+\section{Estimating nonparametric models}
+We consider two types of nonparametric problems:
+\begin{itemize}
+  \item Density estimation: we observe $\mathrm{i.i.d.}$ data $X_1, X_2, \cdots, X_n \simiid p^*$, where $p^*$ is an unknown density function. We want to estimate $p^*$.
+  \item Nonparametric regression: we observe $\mathrm{i.i.d.}$ data $(X_i, Y_i)_{i = 1}^n \simiid \Prob$, where $Y_i \in \real$, and we want to estimate the regression function $f^* (x) = \Exs [Y \mid X = x]$.
+\end{itemize}
+Note: density estimation is different from the cdf estimation problem we discussed in the first lecture --- the empirical CDF is a good estimator for the CDF, but it is a stepwise function, and differentiating it does not give a good estimator for the density function.
+
+
+It is not possible to estimate a nonparametric density or regression function without any assumptions. We focus on smooth functions: $(\beta, L)$-H\"older smooth functions. For $\beta > 0$, let $\ell = \lfloor \beta \rfloor$ be the largest integer strictly smaller than $\beta$. A function $f: \real \to \real$ is $(\beta, L)$-H\"older smooth if it is $\ell$ times differentiable, and for any $x, y \in \real^d$, we have
+\begin{align*}
+  \Big| f^{(\ell)} (x) - f^{(\ell)} (y) \Big| \leq L |x - y|^{\beta - \ell}.
+\end{align*}
+Special case: when $\beta$ is an integer, we just require that $\beta$-th derivative is bounded by $L$.
+
+\end{document}
