@@ -1,0 +1,297 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=1in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{fancyhdr}
+\usepackage{bm}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+% Personal notation and theorem environments.
+\input{../final_macros.tex}
+
+\newcommand{\coursenumber}{STA355F}
+\newcommand{\coursetitle}{Theory of Statistical Practice}
+\newcommand{\courseterm}{Fall 2026}
+\newcounter{lecture}
+\setcounter{lecture}{11}
+\newcommand{\lecturenumber}{\arabic{lecture}}
+\newcommand{\lecturedate}{December 4, 2026}
+\newcommand{\lecturer}{Wenlong Mou}
+\newtheorem{assumption}{Assumption}
+\numberwithin{assumption}{lecture}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\coursenumber: \coursetitle}
+\fancyhead[R]{Lecture \lecturenumber}
+\fancyfoot[C]{\lecturenumber--\arabic{page}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\newtheorem{example}{Example}
+\numberwithin{theorem}{lecture}
+\numberwithin{proposition}{lecture}
+\numberwithin{lemma}{lecture}
+\numberwithin{claim}{lecture}
+\numberwithin{corollary}{lecture}
+\numberwithin{definition}{lecture}
+\numberwithin{conjecture}{lecture}
+\numberwithin{remark}{lecture}
+\numberwithin{example}{lecture}
+\numberwithin{equation}{lecture}
+\counterwithin*{section}{lecture}
+\renewcommand{\theHsection}{\arabic{lecture}.\arabic{section}}
+\renewcommand{\thepage}{\lecturenumber--\arabic{page}}
+
+\newcommand{\makelecturenotesheader}{%
+  \noindent
+  \textbf{\coursenumber: \coursetitle}%
+  \hfill
+  \textbf{\courseterm}
+
+  \begin{center}
+    {\Large\bfseries Lecture \lecturenumber: \lecturedate}
+  \end{center}
+
+  \noindent
+  \textbf{Lecturer:} \lecturer
+  \par\medskip
+  \hrule
+  \bigskip
+}
+
+\begin{document}
+
+\makelecturenotesheader
+
+\section{Kernel and histogram density estimation}
+Issue with density estimation: if we want to estimation $p^* (x_0)$ for some $x_0 \in \real$. Typically, when $X_1, X_2, \cdots, X_n \simiid p^*$, none of these samples may be exactly equal to $x_0$.
+If we know that the true density $p^*$ satisfies certain continuity conditions, we could look at the samples that are close to $x_0$, and use them to estimate $p^* (x_0)$.
+
+\paragraph{Histogram estimator:} Suppose that $p^*$ is supported on $[0, 1]$, we could partition it into small bins:
+\begin{align*}
+  [0, 1) = \bigcup_{j = 1}^m \Big[ \frac{j - 1}{m}, \frac{j}{m} \Big), \quad m \in \mathbb{N}.
+\end{align*}
+We could approximate the true density using a piecewise constant function, and estimate the density in each bin, which admits a straightforward estimator: for $x$ in the $j$-th bin:
+\begin{align*}
+  \widehat{p}_n (x) = \frac{\mbox{frequency of samples in $j$-th bin}}{\mbox{length of $j$-th bin}} = \frac{1}{n} \sum_{i = 1}^n \mathbf{1} \{ X_i \in [\frac{j - 1}{m}, \frac{j}{m}) \} \cdot m.
+\end{align*}
+Question: how do we choose $m$? This requires some analysis of the bias-variance tradeoff.
+
+Goal: to minimize the mean-squared error
+\begin{align*}
+  \Exs \big[ (\widehat{p}_n (x_0) - p^* (x_0))^2 \big] = \underbrace{\Exs [(\widehat{p}_n (x_0) - \Exs [\widehat{p}_n (x_0)])^2]}_{\sigma^2 (x_0)} + \underbrace{(\Exs [\widehat{p}_n (x_0)] - p^* (x_0))^2}_{b^2 (x_0)}.
+\end{align*}
+For the bias term, we note that when $x$ is in the $j$-th bin, we have
+\begin{align*}
+  b (x) &= m \cdot \Prob \Big( X \in [\frac{j - 1}{m}, \frac{j}{m}) \Big) - p^* (x)\\
+  &= m \cdot \int_{(j - 1)/m}^{j/m} \big(p^* (y) - p^* (x) \big) dy.
+\end{align*}
+For the variance, we have
+\begin{align*}
+  \var \big(\widehat{p}_m (x) \big) = \frac{m^2}{n} \var \Big( \bm{1} \{ X \in [\frac{j - 1}{m}, \frac{j}{m}) \} \Big) = \frac{m^2}{n} \Prob (X \in [\frac{j - 1}{m}, \frac{j}{m})) (1 - \Prob (X \in [\frac{j - 1}{m}, \frac{j}{m}))).
+\end{align*}
+If we directly optimize the sum of these terms, this involves the unknown density $p^*$. But instead, we can use simple upper bounds for these terms.
+
+For the bias term, assuming that $p^*$ is $L$-Lipschitz, i.e., $|p^* (x) - p^* (y)| \leq L |x - y|$ for all $x, y \in [0, 1]$, we have
+\begin{align*}
+  |b (x)| &\leq m \int_{(j - 1)/m}^{j/m} |p^* (y) - p^* (x)| dy \leq m L \int_{(j - 1)/m}^{j/m} |y - x| dy\\
+  &\leq mL \int_{(j - 1)/m}^{j/m} \frac{1}{m} dy \leq m L \cdot \frac{1}{m^2} = \frac{L}{m}.
+\end{align*}
+For the variance term, we have
+\begin{align*}
+  \sigma^2 (x) \leq \frac{m^2}{n} \cdot \Prob (X \in [\frac{j - 1}{m}, \frac{j}{m})) = \frac{m^2}{n} \int_{(j - 1)/m}^{j/m} p^* (y) dy.
+\end{align*}
+Assuming that $|p^* (x)| \leq p_{\max}$ for all $x \in [0, 1]$ (actually, this assumption is implied by the Lipschitz condition), we have
+\begin{align*}
+  \sigma^2 (x) \leq \frac{m^2}{n} \int_{(j - 1)/m}^{j/m} p_{\max} dy \leq p_{\max}\frac{m}{n}.
+\end{align*}
+For the trade-off, we note that
+\begin{align*}
+  \Exs \big[ (\widehat{p}_n (x_0) - p^* (x_0))^2 \big]  = \sigma^2 (x_0) + b^2 (x_0) \leq p_{\max} \frac{m}{n} + \frac{L^2}{m^2}.
+\end{align*}
+When you increase $m$:
+\begin{itemize}
+  \item The bias will decrease, as you are averaging over a smaller neighborhood, and the density function is smooth.
+  \item The variance will increase, as you are using fewer samples to estimate the density in each bin.
+\end{itemize}
+Optimizing the upper bound by choosing $m$, we can take $m = n^{1/3}$, which gives
+\begin{align*}
+  \Exs \big[ (\widehat{p}_n (x_0) - p^* (x_0))^2 \big] \leq  (p_{\max} + L^2) n^{-2/3} = c n^{-2/3}.
+\end{align*}
+Remarks:
+\begin{itemize}
+  \item This is different from the parametric rate $n^{-1}$. This is intrinsic to nonparametric problems, and the rate depends on the smoothness of the function.
+  \item Here we work with Lipschitz functions, but the method extends to $(\beta, L)$-H\"older smooth functions for $\beta \leq 1$.
+  \item This is a pointwise bound, but we can also obtain an integrated MSE bound directly by integrating over $x \in [0, 1]$:
+  \begin{align*}
+    \Exs \Big[ \int_0^1 (\widehat{p}_n (x) - p^* (x))^2 dx \Big] = \int_0^1 \Exs [(\widehat{p}_n (x) - p^* (x))^2] dx \leq c n^{-2/3}.
+  \end{align*}
+  \item The bound is known to be minimax optimal up to constant factors, i.e., not improvable in the worst case over all Lipschitz functions. (Note: here we only claim the rate is optimal, up to constant factors. This is different from the constant-risk Bayes estimators in decision theory, which are optimal in terms of the constant factor.)
+  \item This analysis is restricted to one-dimensional density estimation, but it can be extended to higher dimensions.
+\end{itemize}
+
+\paragraph{Kernel density estimator:} Motivation: sometimes we have $p^*$ satisfying more smoothness assumptions than just Lipschitz (or $(\beta, L)$-H\"older smooth for $\beta \leq 1$).
+
+Construction idea: instead of using a piecewise constant function to approximate the density, we can use a smooth function to approximate the density. We can use a kernel function $K: \real \to \real$ to construct a smooth approximation of the density. The kernel function needs to satisfy $\int K (x) dx = 1$. We estimate the density at $x_0$ by
+\begin{align*}
+  \widehat{p}_n (x_0) = \frac{1}{n h} \sum_{i = 1}^n K \Big( \frac{X_i - x_0}{h} \Big).
+\end{align*}
+Special case is a local averaging estimator:
+by taking $K (x) = \frac{1}{2} \mathbf{1} \{|x| \leq 1\}$, we have
+\begin{align*}
+  \widehat{p}_n (x_0) = \frac{1}{2 n h} \sum_{i = 1}^n \mathbf{1} \{|X_i - x_0| \leq h\} = \frac{\mbox{frequency of samples in $[x_0 - h, x_0 + h]$}}{\mbox{length of $[x_0 - h, x_0 + h]$}}.
+\end{align*}
+Note that this is different from the histogram estimator: the histogram estimator uses a fixed bin, while the kernel estimator uses a moving window centered at $x_0$.
+
+The choice of $K$ is going to play in a role in the analysis, depending on the smoothness of the true density $p^*$. The choice of $h$ is also important, and it is similar to the choice of $m$ in the histogram estimator.
+
+Analysis of kernel density estimator: for the bias term, we note that
+\begin{align*}
+  b (x) &= \frac{1}{h} \Exs \Big[ K \Big( \frac{X - x}{h} \Big) \Big] - p^* (x) = \frac{1}{h} \int K \Big( \frac{y - x}{h} \Big) p^* (y) dy - p^* (x)  \\
+  &= \int K (u) p^* (x + u h) du - p^* (x) = \int K (u) \big( p^* (x + u h) - p^* (x) \big) du,
+\end{align*}
+where we used the change of variable $u = (y - x) / h$.
+
+For the variance term, we have
+\begin{align*}
+\sigma^2 (x) = \frac{1}{n h^2} \var \Big( K \Big( \frac{X - x}{h} \Big) \Big) \leq \frac{1}{n h^2} \int K^2 \Big( \frac{y - x}{h} \Big)  p^* (y) dy\\
+= \frac{1}{nh} \int K^2 (u) p^* (x + u h) du \leq \frac{p_{\max}}{nh} \int K^2 (u) du.
+\end{align*}
+We could choose $K$ so that $\int K^2 (u) du < + \infty$.
+
+The analysis of the bias term depends on the smoothness of $p^*$.
+\begin{itemize}
+  \item If $p^*$ is $L$-Lipschitz, we have
+  \begin{align*}
+    |b (x)| \leq \int |K (u)| \cdot |p^* (x + u h) - p^* (x)| du \leq L h \int |K (u)| |u| du.
+  \end{align*}
+  We could choose $K$ so that $\int |K (u)| |u| du < + \infty$. In this case, we have $|b (x)| \leq c h$ for some constant $c > 0$, and the bias-variance tradeoff gives
+  \begin{align*}
+    \Exs \big[ (\widehat{p}_n (x_0) - p^* (x_0))^2 \big] \leq c_1 h^2 + c_2 \frac{1}{nh}.
+  \end{align*}
+  By taking the optimal $h = n^{-1/3}$, we have $\Exs \big[ (\widehat{p}_n (x_0) - p^* (x_0))^2 \big] \leq c n^{-2/3}$, which is the same rate as the histogram estimator.
+  \item If $p^*$ is twice continuously differentiable, satisfying $|(p^*)'' (x)| \leq L$ for some constant $L > 0$ (this is stronger than the first-order smoothness condition), we have
+  \begin{align*}
+    p^* (x + u h) - p^* (x) = (p^*)' (x) u h + \frac{1}{2} (p^*)'' ( x + \tau_u u h) u^2 h^2,
+  \end{align*}
+  for some $\tau_u \in [0, 1]$. Plugging this into the bias term, we have
+  \begin{align*}
+    b (x) &= \int K (u) \big( p^* (x + u h) - p^* (x) \big) du \\
+    &= h (p^*)' (x) \cdot \int K (u) u du + \frac{h^2}{2} \int K (u) (p^*)'' (x + \tau_u u h) u^2 du.
+  \end{align*}
+  If we take $K$ to be symmetric (e.g. $K (u) = \frac{1}{2} \bm{1}_{u \in [-1, 1]}$), then $\int K (u) u du = 0$, and
+  \begin{align*}
+    |b(x)| \leq \frac{h^2}{2} \int |K (u)| \cdot |(p^*)'' (x + \tau_u u h)| u^2 du \leq \frac{L}{2} h^2 \int |K (u)| u^2 du.
+  \end{align*}
+  In this case, we have $|b (x)| \leq c h^2$ for some constant $c > 0$, and the bias-variance tradeoff gives
+  \begin{align*}
+    \Exs \big[ (\widehat{p}_n (x_0) - p^* (x_0))^2 \big] \leq c_1 h^4 + c_2 \frac{1}{nh}.
+  \end{align*}
+  By taking the optimal $h = n^{-1/5}$, we have
+  \begin{align*}
+    \Exs \big[ (\widehat{p}_n (x_0) - p^* (x_0))^2 \big] \leq c n^{-4/5},
+  \end{align*}
+  for some constant $c > 0$. The faster rate is due to the stronger smoothness assumption on $p^*$, and appropriate choice of the estimator (and parameters).
+\end{itemize}
+Can we do better? In general, you may consider $k$-th order smooth density $p^*$, i.e.,
+\begin{align*}
+  |(p^*)^{(k)} (x)| \leq L, \quad \forall x \in \real.
+\end{align*}
+By Taylor expansion, we have
+\begin{align*}
+  p^* (x + u h) - p^* (x) = \sum_{j = 1}^{k - 1} \frac{(p^*)^{(j)} (x)}{j!} u^j h^j + \frac{(p^*)^{(k)} (x + \tau_u u h)}{k!} u^k h^k,
+\end{align*}
+which leads to
+\begin{align*}
+  b (x) = \sum_{j = 1}^{k - 1} \frac{(p^*)^{(j)} (x)}{j!} h^j \int K (u) u^j du + \frac{h^k}{k!} \int K (u) (p^*)^{(k)} (x + \tau_u u h) u^k du.
+\end{align*}
+Suppose that we can choose $K$ such that $\int K (u) u^j du = 0$ for all $j = 1, 2, \cdots, k - 1$, then we have
+\begin{align*}
+  |b (x)| \leq \frac{h^k}{k!} \int |K (u)| |(p^*)^{(k)} (x + \tau_u u h)| |u|^k du \leq \frac{L}{k!} h^k \int |K (u)| |u|^k du.
+\end{align*}
+Indeed, this is possible --- and this is called a $k$-th order kernel. A standard construction is through the Legendre polynomial of degree $k - 1$. Note that for $k \geq 3$, the kernel function $K$ may take negative values, and it is no longer a density function. But this is not a problem for density estimation, as we only need $\int K (u) du = 1$.
+
+In such case, we have $|b (x)| \leq c h^k$ for some constant $c > 0$, and the bias-variance tradeoff gives
+\begin{align*}
+  \Exs \big[ (\widehat{p}_n (x_0) - p^* (x_0))^2 \big] \leq c_1 h^{2k} + c_2 \frac{1}{nh}.
+\end{align*}
+By taking the optimal $h = n^{-1/(2k + 1)}$, we have
+\begin{align*}
+  \Exs \big[ (\widehat{p}_n (x_0) - p^* (x_0))^2 \big] \leq c n^{-2k/(2k + 1)},
+\end{align*}
+for some constant $c > 0$.
+
+We could also further consider $(\beta, L)$-H\"older smooth density $p^*$ for $\beta > 0$, and use a $k$-th order kernel with $k = \lfloor \beta \rfloor$. In this case, we can repeat exactly the same analysis, and obtain the rate
+\begin{align*}
+  \Exs \big[ (\widehat{p}_n (x_0)
+  - p^* (x_0))^2 \big] \leq c n^{-2\beta/(2\beta + 1)}.
+\end{align*}
+The rate for non-integer $\beta$ interpolates between integer-order smoothness classes, and is known to be minimax optimal up to constant factors.
+
+\section{Nonparametric regression}
+Simple setup: let $x_1, x_2, \cdots, x_n$ be fixed design points in $[0, 1]$, and we observe
+\begin{align*}
+  Y_i = f^* (x_i) + \varepsilon_i, \quad i = 1, 2, \cdots, n,
+\end{align*}
+where $\varepsilon_i \simiid \mathcal{N} (0, 1)$. We want to estimate the regression function $f^*$, which is assumed to be $L$-Lipschitz.
+
+A simple choice is the Nadaraya--Watson estimator, which is a kernel smoothing estimator:
+\begin{align*}
+  \widehat{f}_n (x_0) = \frac{\sum_{i = 1}^n K \big( \frac{x_i - x_0}{h} \big) Y_i}{\sum_{i = 1}^n K \big( \frac{x_i - x_0}{h} \big)}.
+\end{align*}
+If we take $K (u) = \frac{1}{2} \mathbf{1}_{|u| \leq 1}$, then this is a local averaging estimator:
+\begin{align*}
+  \widehat{f}_n (x_0) = \frac{\sum_{i = 1}^n \mathbf{1}_{|x_i - x_0| \leq h} Y_i}{\sum_{i = 1}^n \mathbf{1}_{|x_i - x_0| \leq h}}.
+\end{align*}
+The analysis is also based on the bias-variance tradeoff.
+\begin{align*}
+  \Exs \big[ (\widehat{f}_n (x_0) - f^* (x_0))^2 \big] = \underbrace{\Exs [(\widehat{f}_n (x_0) - \Exs [\widehat{f}_n (x_0)])^2]}_{\sigma^2 (x_0)} + \underbrace{(\Exs [\widehat{f}_n (x_0)] - f^* (x_0))^2}_{b^2 (x_0)}.
+\end{align*}
+For the bias term, we have:
+\begin{align*}
+  b (x_0) = \Exs [\widehat{f}_n (x_0)] - f^* (x_0) = \frac{\sum_{i = 1}^n K \big( \frac{x_i - x_0}{h} \big) f^* (x_i)}{\sum_{i = 1}^n K \big( \frac{x_i - x_0}{h} \big)} - f^* (x_0) = \frac{\sum_{i = 1}^n K \big( \frac{x_i - x_0}{h} \big) \big( f^* (x_i) - f^* (x_0) \big)}{\sum_{i = 1}^n K \big( \frac{x_i - x_0}{h} \big)} .
+\end{align*}
+Assuming that $K$ is supported on $[-1, 1]$, and non-negative everywhere (e.g., $K (u) = \frac{1}{2} \mathbf{1}_{|u| \leq 1}$). For any term $i$ that makes contribution to the sum, we have that
+\begin{align*}
+  |f^* (x_i) - f^* (x_0)| \leq L |x_i - x_0| \leq L h.
+\end{align*}
+So we have $|b (x_0)| \leq L h$.
+
+For the variance term, we let $w_i (x_0) = K \big( \frac{x_i - x_0}{h} \big) / \sum_{i = 1}^n K \big( \frac{x_i - x_0}{h} \big)$, and we have
+\begin{align*}
+  \sigma^2 (x_0) = \var \Big( \sum_{i = 1}^n w_i (x_0) Y_i \Big) = \sum_{i = 1}^n w_i^2 (x_0) \var (Y_i) = \sum_{i = 1}^n w_i^2 (x_0) \leq \sum_{i = 1}^n w_i (x_0) \cdot \max_{i} w_i (x_0).
+\end{align*}
+By definition and non-negativity of $K$, we have $\sum_{i = 1}^n w_i (x_0) = 1$, and so $\sigma^2 (x_0) \leq \max_{i} w_i (x_0)$.
+
+For the box-shaped kernel $K (u) = \frac{1}{2} \mathbf{1}_{|u| \leq 1}$, we have
+\begin{align*}
+  \max_{i} w_i (x_0) \leq \Big( \min_{x} \big| \big\{ i: |x_i - x_0| \leq h \big\} \big| \Big)^{-1}
+\end{align*}
+This is a deterministic quantity since we assumed that the design points $x_1, x_2, \cdots, x_n$ are fixed. If we assume that the design points are evenly spaced (i.e., $x_i = i/n$), then we have $\min_{x} \big| \big\{ i: |x_i - x_0| \leq h \big\} \big| \geq  n h - 2 \geq nh/2$, for $h \geq 4 / n$. So we have $\sigma^2 (x_0) \leq 2 / (n h)$.
+
+Similar to the density estimation problem, we have the bias-variance tradeoff:
+\begin{align*}
+  \Exs \big[ (\widehat{f}_n (x_0)
+  - f^* (x_0))^2 \big] \leq c_1 h^2 + c_2 \frac{1}{nh}.
+\end{align*}
+We can take the optimal $h = n^{-1/3}$, which gives
+\begin{align*}
+  \Exs \big[ (\widehat{f}_n (x_0) - f^* (x_0))^2 \big] \leq c n^{-2/3}.
+\end{align*}
+
+Remarks:
+\begin{itemize}
+  \item This extends to $(\beta, L)$-H\"older smooth functions for $\beta \leq 1$, and the rate is $n^{-2\beta/(2\beta + 1)}$.
+  \item Using NW estimator itself, we cannot achieve faster rates for $\beta > 1$. A more general strategy -- local polynomial regression -- can achieve the optimal rate for $\beta > 1$.
+  \item The convergence rate is also minimax optimal up to constant factors, and the rate depends on the smoothness of the regression function.
+\end{itemize}
+\paragraph{From fixed design to random design:} In practice, we often have random design points $X_1, X_2, \cdots, X_n \simiid \Prob$, and we want to estimate the regression function $f^* (x) = \Exs [Y \mid X = x]$, which is assumed to be a Lipschitz function. In such a case, we can use the same NW estimator. Usually, we analyze by a two-step argument:
+\begin{itemize}
+  \item First, conditionally on the design points $X_1, X_2, \cdots, X_n$, we can apply the fixed-design analysis to obtain a bound on $\Exs [(\widehat{f}_n (x_0) - f^* (x_0))^2 \mid X_1, X_2, \cdots, X_n]$, which depends on the design points. In particular, it depends on a random quantity $\min_{x} \big| \big\{ i: |X_i - x| \leq h \big\} \big|$.
+  \item Then we can use probabilistic tools (e.g. law of large numbers, concentration inequalities) to show that this random quantity is at least of order $nh$ with high probability, and we can obtain a bound on the final error.
+\end{itemize}
+
+\end{document}
