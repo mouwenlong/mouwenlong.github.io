@@ -5,7 +5,7 @@
 -- Shang Li, Muheng Li, Mohan Jiang, Dequan Wang, *Wenlong Mou*
 
 - Temporal-Difference Guidance for Diffusion Models
--- Xiaofan Xia, Dhruvesh Patel, Tim G. J. Rudner, *Wenlong Mou*
+-- [https://lkbewithsun.github.io/zh/ Xiaofan Xia], Dhruvesh Patel, Tim G. J. Rudner, *Wenlong Mou*
 -- Accepted to /ICLR/ 2027
 
 - [https://arxiv.org/abs/2609.24088 A Latent Distribution Perspective on Evaluating and Improving Latent Generative Models]
@@ -20,11 +20,11 @@
 -- Muheng Li, *Wenlong Mou*
 
 - [https://arxiv.org/abs/2609.08277 Adaptively Incorporating Directional Hints into Zeroth-Order Optimization]
--- Alexander Ryabchenko, Jian Qian, *Wenlong Mou*
+-- [https://alex-rbch.github.io/ Alexander Ryabchenko], Jian Qian, *Wenlong Mou*
 -- Accepted to /NeurIPS/ 2026
 
 - Online Imitation Learning for Stabilizing Vlasov--Poisson Plasmas
--- Xiaofan Xia, Qin Li, *Wenlong Mou*
+-- [https://lkbewithsun.github.io/zh/ Xiaofan Xia], Qin Li, *Wenlong Mou*
 -- Accepted to /NeurIPS/ 2026
 
 - [https://arxiv.org/abs/2602.01485 Predicting and improving test-time scaling laws via reward tail-guided search]
@@ -41,11 +41,11 @@ A decorrelation method for general regression adjustment in randomized experimen
 -- Accepted to /Journal of the Royal Statistical Society: Series B/ (JRSSB)
 
 - [https://arxiv.org/abs/2605.05081 Provable imitation learning for control of instability in partially-observed Vlasov--Poisson equations]
--- Xiaofan Xia, Qin Li, *Wenlong Mou*
+-- [https://lkbewithsun.github.io/zh/ Xiaofan Xia], Qin Li, *Wenlong Mou*
 
 - [https://arxiv.org/abs/2510.02149
 Reinforcement Learning with Action-Triggered Observations]
--- Alexander Ryabchenko, *Wenlong Mou*
+-- [https://alex-rbch.github.io/ Alexander Ryabchenko], *Wenlong Mou*
 -- Accepted to ICML 2026
 
 - [https://arxiv.org/abs/2602.06930 Continuous-time reinforcement learning: ellipticity enables model-free value function approximation]
