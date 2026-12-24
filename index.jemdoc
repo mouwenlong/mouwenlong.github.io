@@ -28,6 +28,8 @@ For theoretical foundations, I work on:
 I am actively seeking Ph.D. students. Please see [./recruiting.html the post] for detailed information. If you are interested in collaborating with me, please don't hesitate to reach out. However, please be aware that I receive a high volume of emails daily, which may lead to some delays in my response. Your patience in this regard is greatly appreciated. Thank you.
 
 == News
+- Dec 2026, [https://arxiv.org/abs/2612.39749 New preprint] sets a variational energy upper-bound record for the 76-orbital FeMoCo model using an orbital basis discovered by AI agents.
+- Dec 2026, three papers were accepted to /ICLR/ 2027. They cover temporal-difference guidance for diffusion models, [https://arxiv.org/abs/2609.24088 evaluation and adaptation of latent generative models], and learning from population marginals in Stackelberg mean-field games.
 - Oct 2026, [https://arxiv.org/abs/2610.30292 New paper] introducing GAV, a scientific experimentation environment that generates verifiable PDE problems and provides numerical feedback to help coding agents develop and improve PDE programs.
 - Sep 2026, four papers accepted to /NeurIPS/ 2026. They study [https://arxiv.org/abs/2609.08277 adaptive zeroth-order optimization with directional hints]; online imitation learning to stabilize Vlasov--Poisson plasmas; [https://arxiv.org/abs/2602.01485 reward-tail-guided search to predict and improve test-time scaling]; and [https://arxiv.org/abs/2605.10716 post-training for best-of-N test-time performance].
 - Sep 2026, [https://arxiv.org/abs/2311.10076 Our paper] on decorrelation-based regression adjustment in randomized experiments was accepted to /Journal of the Royal Statistical Society: Series B/ (JRSSB).
@@ -37,6 +39,3 @@ I am actively seeking Ph.D. students. Please see [./recruiting.html the post] fo
 - Apr 2026, [https://arxiv.org/abs/2604.13378 New paper] on stochastic approximation with decision-dependent Markovian noise.
 - Feb 2026, [https://arxiv.org/abs/2602.01485 New paper] on test-time scaling laws.
 - Feb 2026, [https://arxiv.org/abs/2602.06930 New paper] on continuous-time reinforcement learning.
-- Nov 2025, [https://arxiv.org/abs/2509.02528 Paper] selected as an oral presentation at NeurIPS 2025 [https://sites.google.com/view/dynafrontneurips25 workshop] on dynamics.
-- Oct 2025, [https://arxiv.org/abs/2407.05966v1 Paper] on continuous-time policy evaluation accepted to /SIAM Journal on Mathematics of Data Science/.
-- Oct 2025: [https://arxiv.org/abs/2510.02149 New paper] on RL with action-triggered observations.

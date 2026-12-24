@@ -1,6 +1,21 @@
 # jemdoc: menu{MENU}{research.html}, nofooter  
 ==Papers
 
+- [https://arxiv.org/abs/2612.39749 New Record Variational Energy Certificate for FeMoCo via an AI-Discovered Orbital Basis]
+-- Shang Li, Muheng Li, Mohan Jiang, Dequan Wang, *Wenlong Mou*
+
+- Temporal-Difference Guidance for Diffusion Models
+-- Xiaofan Xia, Dhruvesh Patel, Tim G. J. Rudner, *Wenlong Mou*
+-- Accepted to /ICLR/ 2027
+
+- [https://arxiv.org/abs/2609.24088 A Latent Distribution Perspective on Evaluating and Improving Latent Generative Models]
+-- Xianghong Fang, Wen-Jie Shu, Tongda Xu, *Wenlong Mou*, Dehan Kong, Tim G. J. Rudner
+-- Accepted to /ICLR/ 2027
+
+- Learning from Population Marginals: Minimax Regret in Stackelberg Mean-Field Games
+-- Weizheng Zhang, *Wenlong Mou*, Sebastian Jaimungal
+-- Accepted to /ICLR/ 2027
+
 - [https://arxiv.org/abs/2610.30292 GAV: A scientific experimentation environment for PDE agents]
 -- Muheng Li, *Wenlong Mou*
 
